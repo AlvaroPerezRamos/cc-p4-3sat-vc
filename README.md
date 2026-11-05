@@ -5,11 +5,10 @@ Universidad de La Laguna · Grado en Ingeniería Informática · Curso 2026/27
 
 ### Entregables
 - **Memoria**: problemas involucrados, algoritmo de reducción, demostración de la
-  equivalencia y justificación del coste polinomial. Se redacta en LaTeX fuera de
-  este repositorio.
+  equivalencia y justificación del coste polinomial (`memoria/`).
 - **Código**: lee una instancia de 3SAT y genera la instancia equivalente de
   Vertex Cover, ambas en JSON (`src/`, `include/`).
-- **Presentación**: 15 min de exposición + 10 min de preguntas.
+- **Presentación**: 15 min de exposición + 10 min de preguntas (`presentacion/`).
 
 ### Organización
 - **Coordinación**: Álvaro Pérez Ramos. Supervisa el avance de todas las partes,
@@ -23,7 +22,7 @@ Universidad de La Laguna · Grado en Ingeniería Informática · Curso 2026/27
 | Rol | Responsabilidad | Integrantes |
 |---|---|---|
 | A – Problemas | Definición formal de 3SAT y VC, VC ∈ NP | |
-| B – Construcción | Gadgets de variable y cláusula, valor de K | |
+| B – Construcción | Gadgets de variable y cláusula, valor de B | |
 | C – Corrección y complejidad | Equivalencia (⇒ y ⇐), coste polinomial | |
 | D – Datos y E/S | Formato JSON, lectura/validación, salida | |
 | E – Algoritmo | Implementación de la transformación | |
@@ -49,17 +48,22 @@ A ↔ D, B ↔ E, C ↔ F.
 
 ### Estructura del repositorio
 ```
-include/        Cabeceras (.h)
-src/            Implementación (.cc) y programa principal
-data/           Instancias 3SAT de ejemplo y salidas VC esperadas
-tests/          Pruebas y verificador
-docs/           Documentación del formato y decisiones de diseño
-CMakeLists.txt  Configuración de compilación
+include/               Cabeceras (.h)
+src/                   Implementación (.cc) y programa principal
+instancias/entradas/   Instancias 3SAT de ejemplo (JSON)
+instancias/salidas/    Instancias VC generadas o esperadas (JSON)
+tests/                 Pruebas y verificador
+docs/                  Formato de las instancias y decisiones de diseño
+memoria/               Memoria en LaTeX y sus figuras
+presentacion/          Diapositivas de la exposición
+CMakeLists.txt         Configuración de compilación
 ```
 
 ### Uso
-**Requisitos**: compilador con soporte de C++17 (g++ ≥ 9 o clang ≥ 10) y CMake ≥ 3.16.
-conexión a internet en la primera compilación.
+**Requisitos**:
+- Compilador con soporte de C++17 (g++ ≥ 9 o clang ≥ 10).
+- CMake ≥ 3.16.
+- Conexión a internet en la primera configuración (descarga de nlohmann/json).
 
 **Compilación** (desde la raíz del repositorio):
 ```bash
@@ -74,7 +78,7 @@ cmake --build build
 
 Ejemplo:
 ```bash
-./build/reduccion data/ejemplo.json salida.json
+./build/reduccion instancias/entradas/ejemplo.json instancias/salidas/ejemplo.json
 ```
 
 El formato de los ficheros de entrada y salida está descrito en
@@ -82,7 +86,11 @@ El formato de los ficheros de entrada y salida está descrito en
 
 ### Integrantes
 - Álvaro Pérez Ramos (coordinación)
-- _Pendiente_
+- Andrés David Riera Rivera
+- Daniel Palenzuela Álvarez
+- Lucas de Vera Gil
+- Alejandro Feo Martín
+- Celia Pérez Martín
 
 ### Licencia
 Distribuido bajo licencia MIT. Ver [`LICENSE`](LICENSE).
