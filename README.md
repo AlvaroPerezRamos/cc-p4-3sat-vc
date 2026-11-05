@@ -21,15 +21,15 @@ Universidad de La Laguna · Grado en Ingeniería Informática · Curso 2026/27
 ### Roles
 | Rol | Responsabilidad | Integrantes |
 |---|---|---|
-| A – Problemas | Definición formal de 3SAT y VC, VC ∈ NP | |
-| B – Construcción | Gadgets de variable y cláusula, valor de B | |
-| C – Corrección y complejidad | Equivalencia (⇒ y ⇐), coste polinomial | |
-| D – Datos y E/S | Formato JSON, lectura/validación, salida | |
-| E – Algoritmo | Implementación de la transformación | |
-| F – Pruebas e integración | Tests, verificador, presentación, demo | |
+| A – Problemas | Definición formal de 3SAT y VC, VC ∈ NP | Álvaro Pérez, Daniel Palenzuela |
+| B – Construcción | Gadgets de variable y cláusula, valor de B | Andrés Riera, Lucas de Vera |
+| C – Corrección y complejidad | Equivalencia (⇒ y ⇐), coste polinomial | Alejandro Feo, Celia Pérez |
+| D – Datos y E/S | Formato JSON, lectura/validación, salida | Álvaro Pérez, Lucas de Vera |
+| E – Algoritmo | Implementación de la transformación | Andrés Riera, Celia Pérez |
+| F – Pruebas e integración | Tests, verificador, presentación, demo | Daniel Palenzuela, Alejandro Feo |
 
 Revisión cruzada de la teoría (cada uno debe entender la parte de su pareja):
-A ↔ D, B ↔ E, C ↔ F.
+A ↔ E, B ↔ F, C ↔ D.
 
 ### Flujo de trabajo
 1. Nadie sube directamente a `main`: cada tarea va en su propia rama.
