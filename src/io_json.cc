@@ -11,7 +11,6 @@
 #include <fstream>
 #include <sstream>
 #include <string>
-#include <unordered_map>
 
 using json = nlohmann::json;
 
@@ -24,3 +23,12 @@ namespace {
     return j.at(campo);
   }
 }  // namespace
+
+// Lee un fichero JSON y devuelve la fórmula 3SAT correspondiente. Lanza ErrorFormato si hay algún error.
+Formula3SAT LectorJSON::leer_fichero(const std::string& ruta) {
+  std::ifstream file(ruta);
+  if (!file) throw ErrorFormato("No se puede abrir el fichero: " + ruta);
+  std::stringstream ss;
+  ss << file.rdbuf();
+  return leer_cadena(ss.str());
+}
