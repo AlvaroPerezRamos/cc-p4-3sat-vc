@@ -1,0 +1,6 @@
+{
+  "problema": "3SAT",
+  "descripcion": "INVÁLIDA: la cláusula 0 tiene solo 2 literales. Debe fallar con código 1.",
+  "variables": ["x1", "x2"],
+  "clausulas": [["x1", "-x2"]]
+}
