@@ -1,49 +1,59 @@
 /**
- * @file sat3.cc
- * @date-creation = 10-11-2026
- * @date-last-modification = -
- * @brief Fichero que define los métodos de la clase Formula3SAT.
+ * Universidad de La Laguna
+ * Escuela Superior de Ingeniería y Tecnología
+ * Grado en Ingeniería Informática
+ * Asignatura: Complejidad Computacional
+ * Curso: 4º
+ * Práctica 4: Reducción polinomial de 3SAT a Vertex Cover
+ *
+ * @author Lucas de Vera Gil - aluXXXXXXXXXX@ull.edu.es
+ * @date 10/11/2026
+ * @file formula_3sat.cc
+ * @brief Implementación de la clase Formula3SAT.
  */
 
-#include "formula_3sat.h"
+#include "../include/formula_3sat.h"
 
-#include <stdexcept>
+#include <utility>
 
-// Constructor de la clase Formula3SAT, que recibe un vector de nombres de variables y un vector de cláusulas.
-Formula3SAT::Formula3SAT(std::vector<std::string> nombres,
+#include "../include/errores.h"
+
+Formula3SAT::Formula3SAT(std::vector<std::string> nombres_variables,
                          std::vector<Clausula> clausulas)
-    : nombres_(std::move(nombres)), clausulas_(std::move(clausulas)) {
-  const int size = nombres_.size();
-  for (const Clausula& clausula : clausulas_) {
-    for (const Literal& literal : clausula) {
-      if (literal.variable < 0 || literal.variable >= size) {
-        throw std::invalid_argument("Literal con índice de variable fuera de rango");
+    : nombres_variables_(std::move(nombres_variables)), clausulas_(std::move(clausulas)) {
+  // Invariante de la clase: todo literal apunta a una variable existente.
+  // LectorFormula ya lo comprueba, pero la clase no debe depender de ello.
+  for (std::size_t indice_clausula = 0; indice_clausula < clausulas_.size(); ++indice_clausula) {
+    for (const Literal& literal : clausulas_[indice_clausula]) {
+      if (literal.indice_variable >= nombres_variables_.size()) {
+        throw ErrorClausula("Cláusula " + std::to_string(indice_clausula) +
+                            ": índice de variable fuera de rango (" +
+                            std::to_string(literal.indice_variable) + ")");
       }
     }
   }
 }
 
-// Devuelve el número de variables en la fórmula.
-int Formula3SAT::num_variables() const { 
-  return static_cast<int>(nombres_.size()); 
+std::size_t Formula3SAT::NumVariables() const {
+  return nombres_variables_.size();
 }
 
-// Devuelve el número de cláusulas en la fórmula.
-int Formula3SAT::num_clausulas() const { 
-  return static_cast<int>(clausulas_.size()); 
+std::size_t Formula3SAT::NumClausulas() const {
+  return clausulas_.size();
 }
 
-// Devuelve una referencia constante al vector de nombres de variables.
-const std::vector<std::string>& Formula3SAT::nombres() const { 
-  return nombres_; 
+const std::string& Formula3SAT::NombreVariable(std::size_t indice_variable) const {
+  return nombres_variables_.at(indice_variable);
 }
 
-// Devuelve una referencia constante al vector de cláusulas.
-const std::vector<Clausula>& Formula3SAT::clausulas() const { 
-  return clausulas_; 
+const std::vector<std::string>& Formula3SAT::NombresVariables() const {
+  return nombres_variables_;
 }
 
-// Convierte un literal en su representación de texto.
-std::string Formula3SAT::literal_a_texto(Literal literal) const {
-  return (literal.negado ? "-" : "") + nombres_.at(literal.variable);
+const std::vector<Clausula>& Formula3SAT::Clausulas() const {
+  return clausulas_;
+}
+
+std::string Formula3SAT::LiteralATexto(const Literal& literal) const {
+  return (literal.negado ? "-" : "") + NombreVariable(literal.indice_variable);
 }
