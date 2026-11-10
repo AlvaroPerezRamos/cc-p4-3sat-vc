@@ -24,4 +24,7 @@ struct Literal {
   }
 };
 
+// Se define un alias "Clausula" que representa el conjunto de tres literaless.
+using Clausula = std::array<Literal, 3>;
+
 #endif // SAT3_HPP
