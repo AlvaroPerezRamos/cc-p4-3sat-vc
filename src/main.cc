@@ -10,8 +10,8 @@
 
 #include <nlohmann/json.hpp>
 
-#include "errores.hpp"
-#include "io_json.hpp"
+#include "errores.h"
+#include "lector_formula.h"
 
 int main(int argc, char* argv[]) {
   nlohmann::json estado_proyecto = {{"proyecto", "3SAT -> VC"}, {"estado", "en construcción"}};

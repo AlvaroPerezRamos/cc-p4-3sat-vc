@@ -13,8 +13,8 @@
 
 #include <nlohmann/json.hpp>
 
-#include "sat3.hpp"
-#include "errores.hpp"
+#include "formula_3sat.h"
+#include "errores.h"
 
 class LectorJSON {
  public:

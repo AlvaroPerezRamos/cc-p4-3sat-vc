@@ -5,7 +5,7 @@
  * @brief Fichero que define los métodos de la clase Formula3SAT.
  */
 
-#include "sat3.hpp"
+#include "formula_3sat.h"
 
 #include <stdexcept>
 

@@ -6,7 +6,7 @@
  *        que permite leer una fórmula 3SAT desde un fichero o una cadena de texto en formato JSON.
  */
 
-#include "io_json.hpp"
+#include "lector_formula.h"
 
 #include <fstream>
 #include <sstream>
