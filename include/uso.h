@@ -6,7 +6,7 @@
  * Curso: 4º
  * Práctica 4: Reducción polinomial de 3SAT a Vertex Cover
  *
- * @author Lucas de Vera Gil - aluXXXXXXXXXX@ull.edu.es
+ * @author Álvaro Pérez Ramos - alu0101574042@ull.edu.es
  * @date 10/11/2026
  * @file uso.h
  * @brief Procesamiento de los argumentos de la línea de comandos y mensajes

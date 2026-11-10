@@ -6,7 +6,8 @@
  * Curso: 4º
  * Práctica 4: Reducción polinomial de 3SAT a Vertex Cover
  *
- * @author Lucas de Vera Gil - aluXXXXXXXXXX@ull.edu.es
+ * @author Lucas de Vera Gil - alu0101550145@ull.edu.es
+ * @author Álvaro Pérez Ramos - alu0101574042@ull.edu.es
  * @date 10/11/2026
  * @file formula_3sat.cc
  * @brief Implementación de la clase Formula3SAT.
