@@ -32,3 +32,10 @@ Formula3SAT LectorJSON::leer_fichero(const std::string& ruta) {
   ss << file.rdbuf();
   return leer_cadena(ss.str());
 }
+
+// Lee una cadena JSON y devuelve la fórmula 3SAT correspondiente. Lanza ErrorFormato si hay algún error.
+Formula3SAT LectorJSON::leer_cadena(const std::string& texto) {
+  json j = json::parse(texto, nullptr, /*allow_exceptions=*/false);
+  if (j.is_discarded()) throw ErrorFormato("JSON mal formado");
+  return desde_json(j);
+}
