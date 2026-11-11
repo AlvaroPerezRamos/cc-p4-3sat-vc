@@ -1,6 +1,6 @@
 # Formato de las instancias
 
-> Formato acordado por el grupo mediante votación (cierre: 7 de noviembre de 2026).
+> Formato acordado por el grupo mediante votación (cierres: 7 y 10 de noviembre de 2026).
 > Cualquier cambio se refleja primero en este documento, mediante PR, y se avisa
 > al grupo antes de modificar el código.
 
@@ -22,6 +22,9 @@
 | `variables` | lista de cadenas | Nombres de las variables. Determina n = número de variables |
 | `clausulas` | lista de listas de cadenas | Cada cláusula es una lista de literales. Determina m = número de cláusulas |
 
+Los tres campos son obligatorios. Cualquier otro campo (por ejemplo, `"descripcion"`)
+se **ignora**.
+
 ### Literales
 
 - Un literal positivo es el nombre de la variable: `"x2"`.
@@ -32,10 +35,13 @@
 
 La entrada se **rechaza** si:
 
-1. `problema` no es `"3SAT"`.
-2. Algún nombre de `variables` está vacío, está repetido o empieza por `-`.
-3. Alguna cláusula no tiene **exactamente 3 literales**.
-4. Algún literal hace referencia a una variable que no aparece en `variables`.
+1. El fichero no es un JSON bien formado.
+2. Falta alguno de los campos obligatorios o tiene un tipo distinto al indicado.
+3. `problema` no es `"3SAT"`.
+4. Algún nombre de `variables` está vacío, está repetido o empieza por `-`.
+5. `clausulas` está vacía: debe haber **al menos una cláusula**.
+6. Alguna cláusula no tiene **exactamente 3 literales**.
+7. Algún literal hace referencia a una variable que no aparece en `variables`.
 
 Se **aceptan**:
 
@@ -43,6 +49,17 @@ Se **aceptan**:
 - Literales complementarios en una misma cláusula: `["x1", "-x1", "x2"]`.
 - Variables declaradas que no aparecen en ninguna cláusula. Su componente de
   variable se genera igualmente.
+
+Como toda cláusula tiene literales y todo literal debe hacer referencia a una
+variable declarada, una entrada válida tiene siempre n ≥ 1 y m ≥ 1, y por tanto B ≥ 3.
+
+### Comportamiento ante una entrada inválida
+
+- Se muestra un mensaje por la salida de error (`stderr`) indicando el motivo.
+- El programa termina con **código de salida 1**.
+- **No se crea** el fichero de salida.
+
+Si la ejecución es correcta, el programa termina con código de salida 0.
 
 ## 2. Salida: instancia de Vertex Cover
 
@@ -145,10 +162,3 @@ Fórmula: (x1 ∨ ¬x2 ∨ x3) ∧ (¬x1 ∨ x2 ∨ x3). n = 3, m = 2.
 
 La asignación x1 = x2 = x3 = verdadero satisface la fórmula. La cobertura
 correspondiente es **{0, 2, 4, 7, 8, 9, 11}**, de tamaño 7 = B, y cubre las 15 aristas.
-
-## 4. Pendiente de decidir
-
-- Entrada sin variables o sin cláusulas (n = 0 o m = 0): ¿se acepta o se rechaza?
-- Campos adicionales no previstos en el JSON de entrada: ¿se ignoran o se rechazan?
-- Comportamiento ante una entrada inválida: mensaje de error, código de salida
-  y si se genera o no el fichero de salida.
