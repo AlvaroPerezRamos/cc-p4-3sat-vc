@@ -44,9 +44,10 @@ class FormulaVertexCover {
    * @brief Constructor.
    * @param vertices Conjunto de vértices
    * @param aristas Conjunto de aristas
+   * @param b parámetro de cobertura
    * @throw 
    */
-  FormulaVertexCover(std::vector<Vertice> vertices, std::vector<Arista> aristas);
+  FormulaVertexCover(std::vector<Vertice> vertices, std::vector<Arista> aristas, int b);
 
   /**
    * @brief Devuelve el número de vértices de la fórmula.
@@ -80,9 +81,16 @@ class FormulaVertexCover {
    */
   const std::vector<Clausula>& getAristas() const;
 
+  /**
+   * @brief Devuelve el valor de B.
+   * @return b
+   */
+  const int& getB() const;
+
  private:
   std::vector<Vertice> vertices_;
   std::vector<Arista> aristas_;
+  int b_;
 };
 
 // Función de transformación polinomial en pseudocódigo
@@ -104,7 +112,7 @@ FormulaVertexCover Transformar(Formula3SAT problema);
     Añadir aristas entre los tres vértices
   
   // B
-  resultado.setB(problema.getNumeroVariables + problema.getNumeroClausulas * 2)
+  int b = problema.getNumeroVariables + problema.getNumeroClausulas * 2
 
   FormulaVertexCover resultado;
   Devolver resultado 
