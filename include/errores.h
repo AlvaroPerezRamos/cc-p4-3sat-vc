@@ -6,7 +6,7 @@
  * Curso: 4º
  * Práctica 4: Reducción polinomial de 3SAT a Vertex Cover
  *
- * @author Lucas de Vera Gil - alu0101550145@ull.edu.es
+ * @author Lucas de Vera Gil - alu0101XXXXXX@ull.edu.es
  * @author Álvaro Pérez Ramos - alu0101574042@ull.edu.es
  * @date 10/11/2026
  * @file errores.h
@@ -48,7 +48,10 @@ class Error : public std::exception {
 // Errores de la línea de comandos
 // =============================================================================
 
-/** @brief Número de argumentos incorrecto en la línea de comandos. */
+/**
+ * @brief Argumentos de la línea de comandos incorrectos: número distinto de
+ * 2, o entrada y salida que corresponden al mismo fichero.
+ */
 class ErrorArgumentos : public Error {
  public:
   /**
@@ -62,7 +65,10 @@ class ErrorArgumentos : public Error {
 // Errores de fichero
 // =============================================================================
 
-/** @brief El fichero de entrada no se puede abrir. */
+/**
+ * @brief El fichero de entrada no existe, no es un fichero regular (por
+ * ejemplo, es una carpeta) o no se puede abrir.
+ */
 class ErrorFichero : public Error {
  public:
   /**
@@ -89,7 +95,10 @@ class ErrorFormato : public Error {
   explicit ErrorFormato(const std::string& mensaje) : Error(mensaje) {}
 };
 
-/** @brief El texto no es un JSON bien formado o su raíz no es un objeto. */
+/**
+ * @brief El texto no es un JSON bien formado, su raíz no es un objeto o algún
+ * objeto contiene una clave repetida.
+ */
 class ErrorJsonMalFormado : public ErrorFormato {
  public:
   /**
@@ -112,7 +121,10 @@ class ErrorCampo : public ErrorFormato {
   explicit ErrorCampo(const std::string& mensaje) : ErrorFormato(mensaje) {}
 };
 
-/** @brief Un nombre de variable no es válido: vacío, empieza por '-' o repetido. */
+/**
+ * @brief Un nombre de variable no es válido: vacío, empieza por '-', contiene
+ * espacios en blanco o está repetido.
+ */
 class ErrorVariable : public ErrorFormato {
  public:
   /**
