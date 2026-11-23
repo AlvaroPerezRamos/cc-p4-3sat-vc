@@ -32,7 +32,8 @@ struct Argumentos {
  * @param argc Número de argumentos, incluido el nombre del programa.
  * @param argv Argumentos de la línea de comandos.
  * @return Argumentos interpretados.
- * @throw ErrorArgumentos Si no se pide ayuda y el número de argumentos no es 2.
+ * @throw ErrorArgumentos Si no se pide ayuda y el número de argumentos no es
+ * 2, o si la entrada y la salida corresponden al mismo fichero.
  */
 Argumentos ProcesarArgumentos(int argc, char* argv[]);
 

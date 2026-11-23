@@ -15,6 +15,9 @@
 
 #include "../include/uso.h"
 
+#include <filesystem>
+#include <system_error>
+
 #include "../include/errores.h"
 
 namespace {
@@ -29,6 +32,22 @@ constexpr int kArgumentosEsperados = 2;
  */
 bool EsPeticionAyuda(const std::string& argumento) {
   return argumento == "-h" || argumento == "--help";
+}
+
+/**
+ * @brief Indica si dos rutas corresponden al mismo fichero, aunque estén
+ * escritas de forma distinta (por ejemplo, "datos.json" y "./datos.json").
+ *
+ * Se usa std::filesystem::equivalent, que compara el fichero real y no el
+ * texto de la ruta. Si alguna de las dos rutas no existe, no pueden ser el
+ * mismo fichero: equivalent informa del error en codigo_error y devuelve false.
+ * @param ruta_entrada Ruta del fichero de entrada.
+ * @param ruta_salida Ruta del fichero de salida.
+ * @return true si ambas rutas existen y corresponden al mismo fichero.
+ */
+bool SonElMismoFichero(const std::string& ruta_entrada, const std::string& ruta_salida) {
+  std::error_code codigo_error;
+  return std::filesystem::equivalent(ruta_entrada, ruta_salida, codigo_error);
 }
 
 }  // namespace
@@ -50,6 +69,10 @@ Argumentos ProcesarArgumentos(int argc, char* argv[]) {
   }
   argumentos.ruta_entrada = argv[1];
   argumentos.ruta_salida = argv[2];
+  if (SonElMismoFichero(argumentos.ruta_entrada, argumentos.ruta_salida)) {
+    throw ErrorArgumentos("La entrada y la salida son el mismo fichero (\"" +
+                          argumentos.ruta_entrada + "\"); se sobrescribiría la entrada");
+  }
   return argumentos;
 }
 
@@ -73,6 +96,7 @@ void MostrarAyuda(std::ostream& flujo_salida, const std::string& nombre_programa
       << "  -h, --help          Muestra esta ayuda y termina.\n"
       << "\n"
       << "El formato de ambos ficheros está descrito en docs/formato.md.\n"
+      << "La salida no puede ser el mismo fichero que la entrada.\n"
       << "Si la entrada no es válida, el programa muestra el motivo, termina con\n"
       << "código 1 y no crea el fichero de salida.\n";
 }
