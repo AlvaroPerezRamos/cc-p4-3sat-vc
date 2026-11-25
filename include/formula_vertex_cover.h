@@ -28,7 +28,7 @@ struct Vertice {
   std::size_t indice_vertice;  ///< Índice del vértice, desde 0.
   std::string nombre; ///< Nombre del literal o su negado
   bool esVariable; ///< false si proviene de una clausula
-  int clausulaOrigen = -1;
+  int clausulaOrigen = -1; ///< -1 si no proviene de una clausula
 };
 
 /** @brief Una arista del grafo */
@@ -45,7 +45,7 @@ class FormulaVertexCover {
    * @param vertices Conjunto de vértices
    * @param aristas Conjunto de aristas
    * @param b parámetro de cobertura
-   * @throw 
+   * @throw std::runtime_error Si algún vértice o arista es inválido.
    */
   FormulaVertexCover(std::vector<Vertice> vertices, std::vector<Arista> aristas, int b);
 
@@ -79,7 +79,7 @@ class FormulaVertexCover {
    * @brief Devuelve todas las aristas de la fórmula.
    * @return Aristas
    */
-  const std::vector<Clausula>& getAristas() const;
+  const std::vector<Arista>& getAristas() const;
 
   /**
    * @brief Devuelve el valor de B.
@@ -93,29 +93,12 @@ class FormulaVertexCover {
   int b_;
 };
 
-// Función de transformación polinomial en pseudocódigo
+/**
+ * @brief Transforma un problema de 3SAT en un problema de Vertex Cover.
+ * @param problema Problema de 3SAT a transformar.
+ * @return Problema de Vertex Cover equivalente.
+ */
 FormulaVertexCover Transformar(Formula3SAT problema);
-/*{
-  Map <string, int> clavesVariables
-  vector vertices;
-  vector aristas;
-  Por cada variable del problema:
-    Crear y añadir vertice y su negado al resultado
-    Añadir claves a clavesVariables
-    Añadir arista entre ambos vértices
 
-  Por cada cláusula del problema
-    Por cada vertice de la cláusula 
-      Crear y añadir vertice al resultado
-      Añadir vértice a variablesClausulas
-      Añadir arista entre este vértice y su variable
-    Añadir aristas entre los tres vértices
-  
-  // B
-  int b = problema.getNumeroVariables + problema.getNumeroClausulas * 2
-
-  FormulaVertexCover resultado;
-  Devolver resultado 
-}*/
 
 #endif  // FORMULA_VERTEX_COVER_
