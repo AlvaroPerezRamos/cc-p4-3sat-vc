@@ -7,7 +7,7 @@
  * Práctica 4: Reducción polinomial de 3SAT a Vertex Cover
  *
  * @author Andrés David Riera Rivera - alu0101618654@ull.edu.es
- * @author 
+ * @author Celia Pérez Martín - alu0101938981@ull.edu.es
  * @date 19/11/2026
  * @file formula_vertex_cover.cc
  * @brief Implementación de la clase FormulaVertexCover y de la
@@ -70,27 +70,50 @@ const int& FormulaVertexCover::getB() const {
  * @return Problema de Vertex Cover equivalente.
  */
 FormulaVertexCover Transformar(Formula3SAT problema) {
-  // pseudocódigo de la transformación
-  /*
-  Map <string, int> clavesVariables
-  vector vertices;
-  vector aristas;
-  Por cada variable del problema:
-    Crear y añadir vertice y su negado al resultado
-    Añadir claves a clavesVariables
-    Añadir arista entre ambos vértices
+  const std::size_t num_variables = problema.NumVariables();
+  const std::size_t num_clausulas = problema.NumClausulas();
+  const std::vector<Clausula>& clausulas = problema.Clausulas();
 
-  Por cada cláusula del problema
-    Por cada vertice de la cláusula 
-      Crear y añadir vertice al resultado
-      Añadir vértice a variablesClausulas
-      Añadir arista entre este vértice y su variable
-    Añadir aristas entre los tres vértices
-  
-  // B
-  int b = problema.getNumeroVariables + problema.getNumeroClausulas * 2
+  std::vector<Vertice> vertices;
+  std::vector<Arista> aristas;
+  vertices.reserve(2 * num_variables + 3 * num_clausulas);
+  aristas.reserve(num_variables + 6 * num_clausulas);
 
-  FormulaVertexCover resultado;
-  Devolver resultado 
-  */ 
+  // 1. Vértices y aristas de variable: x_i en 2i y -x_i en 2i + 1.
+  for (std::size_t i = 0; i < num_variables; ++i) {
+    const std::string& nombre = problema.NombreVariable(i);
+    vertices.push_back({2 * i, nombre, true});
+    vertices.push_back({2 * i + 1, "-" + nombre, true});
+    aristas.push_back({vertices[2 * i], vertices[2 * i + 1]});
+  }
+
+  // 2. Vértices de cláusula y aristas de triángulo. El literal k de la
+  //    cláusula j va en el vértice 2n + 3j + k.
+  for (std::size_t j = 0; j < num_clausulas; ++j) {
+    const std::size_t a = 2 * num_variables + 3 * j;
+    for (std::size_t k = 0; k < 3; ++k) {
+      vertices.push_back({a + k, problema.LiteralATexto(clausulas[j][k]), false,
+                          static_cast<int>(j)});
+    }
+    aristas.push_back({vertices[a], vertices[a + 1]});
+    aristas.push_back({vertices[a], vertices[a + 2]});
+    aristas.push_back({vertices[a + 1], vertices[a + 2]});
+  }
+
+  // 3. Aristas de comunicación: [vértice de cláusula, vértice de variable
+  //    del mismo literal]. El literal {i, negado} está en 2i + negado.
+  for (std::size_t j = 0; j < num_clausulas; ++j) {
+    for (std::size_t k = 0; k < 3; ++k) {
+      const Literal& literal = clausulas[j][k];
+      const std::size_t vertice_clausula = 2 * num_variables + 3 * j + k;
+      const std::size_t vertice_variable =
+          2 * literal.indice_variable + (literal.negado ? 1 : 0);
+      aristas.push_back({vertices[vertice_clausula], vertices[vertice_variable]});
+    }
+  }
+
+  // 4. Cota de la cobertura: B = n + 2m.
+  const int b = static_cast<int>(num_variables + 2 * num_clausulas);
+
+  return FormulaVertexCover(std::move(vertices), std::move(aristas), b);
 }
