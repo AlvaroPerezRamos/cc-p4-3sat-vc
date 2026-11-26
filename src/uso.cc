@@ -98,5 +98,6 @@ void MostrarAyuda(std::ostream& flujo_salida, const std::string& nombre_programa
       << "El formato de ambos ficheros está descrito en docs/formato.md.\n"
       << "La salida no puede ser el mismo fichero que la entrada.\n"
       << "Si la entrada no es válida, el programa muestra el motivo, termina con\n"
-      << "código 1 y no crea el fichero de salida.\n";
+      << "código 1 y no crea el fichero de salida.\n"
+      << "Si el fichero de salida ya existe, se sobrescribe y se muestra un aviso.\n";
 }

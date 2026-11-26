@@ -51,7 +51,7 @@ Makefile
 install_manifest.txt
 compile_commands.json
 
-# Temporary files
+# Temporary files (incluye el temporal del escritor de la salida)
 *.tmp
 *.log
 *.bak
@@ -66,3 +66,34 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Grafos generados con herramientas/visualizar_grafo.py
+*.png
+*.svg
+*.dot
+# Excepción: las figuras de la memoria sí se versionan
+!memoria/figuras/**
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX (ficheros auxiliares de compilación de la memoria)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.loa
+*.lol
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+
+# Editores
+.vscode/
+.idea/
