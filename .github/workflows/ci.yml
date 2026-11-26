@@ -38,10 +38,11 @@ jobs:
         run: cmake --build build --parallel
 
       - name: Ejecutar las pruebas
+        id: pruebas
         run: ctest --test-dir build --output-on-failure
 
       - name: Generar el informe de cobertura
-        if: always()
+        if: ${{ !cancelled() && steps.pruebas.outcome != 'skipped' }}
         run: |
           cmake --build build --target cobertura | tee build/cobertura.txt
           {
@@ -52,7 +53,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publicar el informe HTML de cobertura
-        if: always()
+        if: ${{ !cancelled() && steps.pruebas.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
         with:
           name: informe-cobertura
