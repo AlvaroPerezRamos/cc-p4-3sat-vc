@@ -6,7 +6,7 @@
  * Curso: 4º
  * Práctica 4: Reducción polinomial de 3SAT a Vertex Cover
  *
- * @author Lucas de Vera Gil - alu0101XXXXXX@ull.edu.es
+ * @author Lucas de Vera Gil - alu0101550145@ull.edu.es
  * @author Álvaro Pérez Ramos - alu0101574042@ull.edu.es
  * @date 10/11/2026
  * @file errores.h
@@ -67,7 +67,8 @@ class ErrorArgumentos : public Error {
 
 /**
  * @brief El fichero de entrada no existe, no es un fichero regular (por
- * ejemplo, es una carpeta) o no se puede abrir.
+ * ejemplo, es una carpeta) o no se puede abrir; o el fichero de salida no se
+ * puede escribir.
  */
 class ErrorFichero : public Error {
  public:
@@ -145,6 +146,25 @@ class ErrorClausula : public ErrorFormato {
    * @param mensaje Descripción del error.
    */
   explicit ErrorClausula(const std::string& mensaje) : ErrorFormato(mensaje) {}
+};
+
+// =============================================================================
+// Errores internos
+// =============================================================================
+
+/**
+ * @brief La instancia de Vertex Cover construida no es válida: una arista
+ * fuera de rango o que une un vértice consigo mismo, una numeración de
+ * vértices incorrecta o una cota fuera de [1, |V|]. Indica un error de
+ * programación en la reducción, no un fallo de la entrada.
+ */
+class ErrorInstancia : public Error {
+ public:
+  /**
+   * @brief Constructor.
+   * @param mensaje Descripción del error.
+   */
+  explicit ErrorInstancia(const std::string& mensaje) : Error(mensaje) {}
 };
 
 #endif  // ERRORES_H_
