@@ -9,6 +9,14 @@
 #
 # Ejecución:
 #   ./build/reduccion <entrada_3sat.json> <salida_vc.json>
+#
+# Pruebas:
+#   ctest --test-dir build --output-on-failure
+#
+# Cobertura (requiere gcovr):
+#   cmake -S . -B build -DCOBERTURA=ON
+#   cmake --build build && ctest --test-dir build
+#   cmake --build build --target cobertura
 # =============================================================================
 
 cmake_minimum_required(VERSION 3.16)
@@ -19,6 +27,12 @@ project(
   DESCRIPTION "Reducción polinomial de 3SAT a Vertex Cover"
   LANGUAGES CXX
 )
+
+# -----------------------------------------------------------------------------
+# Opciones
+# -----------------------------------------------------------------------------
+option(AVISOS_COMO_ERRORES "Trata los avisos del compilador como errores (lo usa el CI)" OFF)
+option(COBERTURA "Compila con instrumentación de cobertura (gcov)" OFF)
 
 # -----------------------------------------------------------------------------
 # Estándar de C++
@@ -61,30 +75,84 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(json)
 
 # -----------------------------------------------------------------------------
-# Ejecutable principal
-# Se compilan automáticamente todos los .cc de src/. CONFIGURE_DEPENDS hace que
-# CMake detecte los archivos nuevos sin tener que modificar este fichero.
+# Opciones de compilación comunes
+# Un target INTERFACE reúne los avisos y la cobertura, de modo que la librería,
+# el ejecutable y los tests se compilan exactamente igual.
 # -----------------------------------------------------------------------------
-file(GLOB_RECURSE SOURCE_FILES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cc")
+add_library(opciones_compilacion INTERFACE)
 
-add_executable(reduccion ${SOURCE_FILES})
-
-target_include_directories(reduccion PRIVATE "${PROJECT_SOURCE_DIR}/include")
-
-target_link_libraries(reduccion PRIVATE nlohmann_json::nlohmann_json)
-
-# -----------------------------------------------------------------------------
-# Avisos del compilador
-# Se activan los avisos más habituales para detectar errores cuanto antes.
-# -----------------------------------------------------------------------------
 if(MSVC)
-  target_compile_options(reduccion PRIVATE /W4)
+  target_compile_options(opciones_compilacion INTERFACE /W4)
+  if(AVISOS_COMO_ERRORES)
+    target_compile_options(opciones_compilacion INTERFACE /WX)
+  endif()
 else()
-  target_compile_options(reduccion PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(opciones_compilacion INTERFACE -Wall -Wextra -Wpedantic)
+  if(AVISOS_COMO_ERRORES)
+    target_compile_options(opciones_compilacion INTERFACE -Werror)
+  endif()
+endif()
+
+if(COBERTURA)
+  if(MSVC)
+    message(FATAL_ERROR "La cobertura solo está disponible con GCC o Clang")
+  endif()
+  target_compile_options(opciones_compilacion INTERFACE --coverage -O0)
+  target_link_options(opciones_compilacion INTERFACE --coverage)
 endif()
 
 # -----------------------------------------------------------------------------
-# Pruebas (pendiente)
-# Cuando el rol F defina las pruebas en tests/, se añadirán aquí con
-# enable_testing() y add_subdirectory(tests).
+# Librería con todo el código salvo main.cc
+# Los tests enlazan con ella sin arrastrar la función main del programa.
+# CONFIGURE_DEPENDS hace que CMake detecte los ficheros nuevos de src/ sin
+# tener que modificar este fichero.
 # -----------------------------------------------------------------------------
+file(GLOB_RECURSE FICHEROS_FUENTE CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cc")
+list(REMOVE_ITEM FICHEROS_FUENTE "${PROJECT_SOURCE_DIR}/src/main.cc")
+
+add_library(reduccion_lib STATIC ${FICHEROS_FUENTE})
+target_include_directories(reduccion_lib PUBLIC "${PROJECT_SOURCE_DIR}/include")
+target_link_libraries(reduccion_lib
+  PUBLIC nlohmann_json::nlohmann_json
+  PRIVATE opciones_compilacion
+)
+
+# -----------------------------------------------------------------------------
+# Ejecutable principal
+# -----------------------------------------------------------------------------
+add_executable(reduccion "${PROJECT_SOURCE_DIR}/src/main.cc")
+target_link_libraries(reduccion PRIVATE reduccion_lib opciones_compilacion)
+
+# -----------------------------------------------------------------------------
+# Pruebas
+# Las pruebas se definen en tests/CMakeLists.txt y se ejecutan con ctest.
+# -----------------------------------------------------------------------------
+enable_testing()
+if(EXISTS "${PROJECT_SOURCE_DIR}/tests/CMakeLists.txt")
+  add_subdirectory(tests)
+endif()
+
+# -----------------------------------------------------------------------------
+# Informe de cobertura
+# Objetivo "cobertura": genera el informe con gcovr tras ejecutar las pruebas.
+# Solo se mide el código propio (src/ e include/), no las dependencias.
+# -----------------------------------------------------------------------------
+if(COBERTURA)
+  find_program(RUTA_GCOVR gcovr)
+  if(RUTA_GCOVR)
+    add_custom_target(cobertura
+      COMMAND ${CMAKE_COMMAND} -E make_directory "${PROJECT_BINARY_DIR}/cobertura"
+      COMMAND ${RUTA_GCOVR}
+              --root "${PROJECT_SOURCE_DIR}"
+              --filter "${PROJECT_SOURCE_DIR}/src/"
+              --filter "${PROJECT_SOURCE_DIR}/include/"
+              --txt
+              --html-details "${PROJECT_BINARY_DIR}/cobertura/index.html"
+              "${PROJECT_BINARY_DIR}"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}"
+      COMMENT "Generando el informe de cobertura en build/cobertura/index.html"
+    )
+  else()
+    message(WARNING "COBERTURA=ON pero no se encuentra gcovr (pip install gcovr)")
+  endif()
+endif()
