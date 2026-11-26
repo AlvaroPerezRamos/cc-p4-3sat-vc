@@ -45,19 +45,28 @@ A ↔ E, B ↔ F, C ↔ D.
 - **JSON**: [nlohmann/json](https://github.com/nlohmann/json), descargada
   automáticamente por CMake (`FetchContent`) al configurar el proyecto.
 - **Estilo**: Google C++ Style Guide.
+- **Visualización** (opcional): Python 3 y [Graphviz](https://graphviz.org/).
+  Solo los usa la herramienta de `herramientas/`; no son necesarios para
+  compilar ni ejecutar el programa.
 
 ### Estructura del repositorio
 ```
 include/               Cabeceras (.h)
 src/                   Implementación (.cc) y programa principal
 instancias/entradas/   Instancias 3SAT de ejemplo (JSON)
-instancias/salidas/    Instancias VC generadas o esperadas (JSON)
+instancias/salidas/    Instancias VC esperadas (JSON), con el mismo nombre que su entrada
+herramientas/          Utilidades auxiliares (visualización del grafo)
 tests/                 Pruebas y verificador
 docs/                  Formato de las instancias y decisiones de diseño
 memoria/               Memoria en LaTeX y sus figuras
 presentacion/          Diapositivas de la exposición
 CMakeLists.txt         Configuración de compilación
 ```
+
+<!-- TODO: descomentar cuando se fusione d/diseno en main
+El diseño del programa (diagrama de clases, jerarquía de errores y diagrama de
+flujo) está en [`docs/diseno.md`](docs/diseno.md).
+-->
 
 ### Uso
 **Requisitos**:
@@ -71,18 +80,46 @@ cmake -S . -B build
 cmake --build build
 ```
 
-**Ejecución** _(interfaz provisional)_:
+**Ejecución**:
 ```bash
 ./build/reduccion <entrada_3sat.json> <salida_vc.json>
+./build/reduccion --help
 ```
 
 Ejemplo:
 ```bash
-./build/reduccion instancias/entradas/ejemplo.json instancias/salidas/ejemplo.json
+./build/reduccion instancias/entradas/ejemplo-correcto.json salida.json
 ```
+
+El programa termina con código 0 si la reducción se completa y con código 1
+ante cualquier error; en ese caso muestra el motivo por la salida de error y no
+crea el fichero de salida. Si el fichero de salida ya existe, se sobrescribe y
+se muestra un aviso.
 
 El formato de los ficheros de entrada y salida está descrito en
 [`docs/formato.md`](docs/formato.md).
+
+### Visualización
+`herramientas/visualizar_grafo.py` dibuja el grafo de una salida del programa
+con la disposición de Garey y Johnson: vértices de variable arriba, triángulos
+de cláusula debajo y un estilo distinto para cada tipo de arista.
+
+```bash
+sudo apt install graphviz     # solo la primera vez
+python3 herramientas/visualizar_grafo.py salida.json grafo.png
+```
+
+- El formato de la imagen depende de la extensión: `.png`, `.svg`, `.pdf` o
+  `.dot` (este último no necesita Graphviz).
+- Con `--cobertura` se resaltan unos vértices y se comprueba si forman una
+  cobertura de tamaño ≤ B:
+  ```bash
+  python3 herramientas/visualizar_grafo.py instancias/salidas/ejemplo-correcto.json grafo.png \
+      --cobertura 0,2,4,7,8,9,11
+  ```
+
+Las imágenes generadas no se versionan (ver `.gitignore`), salvo las figuras de
+`memoria/figuras/`.
 
 ### Integrantes
 - Álvaro Pérez Ramos (coordinación)
