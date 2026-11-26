@@ -15,7 +15,7 @@
  *
  */
 
- #include "../include/formula_vertex_cover.h"
+ #include "../include/instancia_vc.h"
 
  #include <utility>
 

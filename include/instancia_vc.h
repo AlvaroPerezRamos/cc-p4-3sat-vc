@@ -9,7 +9,7 @@
  * @author Andrés David Riera Rivera - alu0101618654@ull.edu.es
  * @author 
  * @date 19/11/2026
- * @file formula_vertex_cover.h
+ * @file instancia_vc.h
  * @brief Definición de Vertice, Arista y la clase FormulaVertexCover, que
  * representa un grafo
  *
