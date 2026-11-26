@@ -7,98 +7,80 @@
  * Práctica 4: Reducción polinomial de 3SAT a Vertex Cover
  *
  * @author Andrés David Riera Rivera - alu0101618654@ull.edu.es
- * @author 
  * @date 19/11/2026
  * @file instancia_vc.h
- * @brief Definición de Vertice, Arista y la clase FormulaVertexCover, que
- * representa un grafo
- *
+ * @brief Definición de Vertice, Arista y la clase InstanciaVC, que
+ * representa una instancia de Vertex Cover: un grafo no dirigido y una cota B.
  */
 
-#ifndef FORMULA_VERTEX_COVER_
-#define FORMULA_VERTEX_COVER_
+#ifndef INSTANCIA_VC_H_
+#define INSTANCIA_VC_H_
 
 #include <cstddef>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
-#include "formula_3sat.h"
 
-/** @brief Un vértice del grafo. */
+/** @brief Un vértice del grafo, con la información de su origen en la fórmula. */
 struct Vertice {
-  std::size_t indice_vertice;  ///< Índice del vértice, desde 0.
-  std::string nombre; ///< Nombre del literal o su negado
-  bool esVariable; ///< false si proviene de una clausula
-  int clausulaOrigen = -1; ///< -1 si no proviene de una clausula
+  std::size_t indice_vertice;                  ///< Índice del vértice, desde 0.
+  std::string nombre;                          ///< Literal que representa ("x1" o "-x1").
+  bool es_variable;                            ///< false si proviene de una cláusula.
+  std::optional<std::size_t> indice_clausula;  ///< Cláusula de origen; vacío si es de variable.
 };
 
-/** @brief Una arista del grafo */
-struct Arista {
-  Vertice vertice1;
-  Vertice vertice2;
-};
+/** @brief Arista no dirigida: par de índices de los vértices que une. */
+using Arista = std::pair<std::size_t, std::size_t>;
 
-/** @brief Fórmula Vertex Cover */
-class FormulaVertexCover {
+/** @brief Instancia de Vertex Cover: grafo G = (V, E) y cota B. */
+class InstanciaVC {
  public:
   /**
    * @brief Constructor.
-   * @param vertices Conjunto de vértices
-   * @param aristas Conjunto de aristas
-   * @param b parámetro de cobertura
-   * @throw std::runtime_error Si algún vértice o arista es inválido.
+   * @param vertices Vértices del grafo; el de la posición i debe tener índice i.
+   * @param aristas Aristas del grafo.
+   * @param cota Cota B del tamaño de la cobertura.
+   * @throw ErrorInstancia Si algún vértice no tiene el índice de su posición,
+   * alguna arista está fuera de rango o une un vértice consigo mismo, o la cota
+   * no está en [1, |V|].
    */
-  FormulaVertexCover(std::vector<Vertice> vertices, std::vector<Arista> aristas, int b);
+  InstanciaVC(std::vector<Vertice> vertices, std::vector<Arista> aristas, std::size_t cota);
 
   /**
-   * @brief Devuelve el número de vértices de la fórmula.
-   * @return n, el número de vértices.
+   * @brief Devuelve el número de vértices del grafo.
+   * @return |V|, el número de vértices.
    */
   std::size_t NumVertices() const;
 
   /**
-   * @brief Devuelve el número de aristas de la fórmula.
-   * @return m, el número de aristas.
+   * @brief Devuelve el número de aristas del grafo.
+   * @return |E|, el número de aristas.
    */
   std::size_t NumAristas() const;
-
-  /**
-   * @brief Devuelve un vértice a partir de su índice.
-   * @param indice_variable Índice del vértice, desde 0.
-   * @return Vertice
-   * @throw std::out_of_range Si el índice no corresponde a ningún vértice.
-   */
-  const Vertice& getVertice(std::size_t indice_vertice) const;
 
   /**
    * @brief Devuelve todos los vértices.
    * @return Vértices, ordenados por índice.
    */
-  const std::vector<Vertice>& getVertices() const;
+  const std::vector<Vertice>& Vertices() const;
 
   /**
-   * @brief Devuelve todas las aristas de la fórmula.
-   * @return Aristas
+   * @brief Devuelve todas las aristas.
+   * @return Aristas, en el orden en que se generaron.
    */
-  const std::vector<Arista>& getAristas() const;
+  const std::vector<Arista>& Aristas() const;
 
   /**
-   * @brief Devuelve el valor de B.
-   * @return b
+   * @brief Devuelve la cota de la cobertura.
+   * @return B.
    */
-  const int& getB() const;
+  std::size_t Cota() const;
 
  private:
   std::vector<Vertice> vertices_;
   std::vector<Arista> aristas_;
-  int b_;
+  std::size_t cota_;
 };
 
-/**
- * @brief Transforma un problema de 3SAT en un problema de Vertex Cover.
- * @param problema Problema de 3SAT a transformar.
- * @return Problema de Vertex Cover equivalente.
- */
-FormulaVertexCover Transformar(Formula3SAT problema);
-
-
-#endif  // FORMULA_VERTEX_COVER_
+#endif  // INSTANCIA_VC_H_
