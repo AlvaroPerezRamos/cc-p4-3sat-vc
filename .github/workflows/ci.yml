@@ -1,0 +1,61 @@
+# =============================================================================
+# Integración continua: compila sin avisos, ejecuta las pruebas y mide la
+# cobertura en cada PR hacia main y en cada push a main.
+# =============================================================================
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Si se sube otro commit a la misma PR, se cancela la ejecución anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-y-probar:
+    name: Compilación, pruebas y cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar gcovr
+        run: pipx install gcovr
+
+      - name: Configurar (avisos como errores y cobertura)
+        run: cmake -S . -B build -DAVISOS_COMO_ERRORES=ON -DCOBERTURA=ON
+
+      - name: Compilar
+        run: cmake --build build --parallel
+
+      - name: Ejecutar las pruebas
+        id: pruebas
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Generar el informe de cobertura
+        if: ${{ !cancelled() && steps.pruebas.outcome != 'skipped' }}
+        run: |
+          cmake --build build --target cobertura | tee build/cobertura.txt
+          {
+            echo "## Cobertura"
+            echo '```'
+            sed -n '/^File/,/^TOTAL/p' build/cobertura.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar el informe HTML de cobertura
+        if: ${{ !cancelled() && steps.pruebas.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-cobertura
+          path: build/cobertura/
+          retention-days: 14
