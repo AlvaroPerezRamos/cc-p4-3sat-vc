@@ -72,3 +72,64 @@ add_test(NAME humo_mismo_fichero
          COMMAND reduccion "${DIRECTORIO_ENTRADAS}/ejemplo-correcto.json"
                            "${DIRECTORIO_ENTRADAS}/./ejemplo-correcto.json")
 set_tests_properties(humo_mismo_fichero PROPERTIES PASS_REGULAR_EXPRESSION "mismo fichero")
+
+function(registrar_test_limite nombre_fichero)
+  set(ruta_salida "${CMAKE_CURRENT_BINARY_DIR}/salida_${nombre_fichero}.json")
+  add_test(NAME "limpiar_${nombre_fichero}"
+           COMMAND ${CMAKE_COMMAND} -E remove -f "${ruta_salida}")
+  set_tests_properties("limpiar_${nombre_fichero}" PROPERTIES
+                       FIXTURES_SETUP "limpia_${nombre_fichero}")
+
+  add_test(NAME "generar_${nombre_fichero}"
+           COMMAND reduccion "${DIRECTORIO_ENTRADAS}/${nombre_fichero}.json"
+                             "${ruta_salida}")
+  set_tests_properties("generar_${nombre_fichero}" PROPERTIES
+                       FIXTURES_REQUIRED "limpia_${nombre_fichero}"
+                       FIXTURES_SETUP "generada_${nombre_fichero}")
+
+  add_test(NAME "comparar_${nombre_fichero}"
+           COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol
+                   "${ruta_salida}"
+                   "${PROJECT_SOURCE_DIR}/instancias/salidas/${nombre_fichero}.json")
+  set_tests_properties("comparar_${nombre_fichero}" PROPERTIES
+                       FIXTURES_REQUIRED "generada_${nombre_fichero}")
+endfunction()
+
+registrar_test_limite(limite-literales-repetidos)
+registrar_test_limite(limite-literales-complementarios)
+registrar_test_limite(limite-variable-sin-usar)
+registrar_test_limite(limite-campos-extra)
+
+function(registrar_test_error nombre_fichero expresion_esperada)
+  add_test(NAME "${nombre_fichero}"
+           COMMAND reduccion "${DIRECTORIO_ENTRADAS}/${nombre_fichero}.json"
+                             "${CMAKE_CURRENT_BINARY_DIR}/salida_${nombre_fichero}.json")
+  set_tests_properties("${nombre_fichero}" PROPERTIES
+                       PASS_REGULAR_EXPRESSION "${expresion_esperada}")
+endfunction()
+
+registrar_test_error(error-json-mal-formado "JSON mal formado")
+registrar_test_error(error-raiz-no-objeto "La raíz del JSON debe ser un objeto")
+registrar_test_error(error-clave-repetida "Clave repetida")
+registrar_test_error(error-falta-campo "Falta el campo obligatorio \"clausulas\"")
+registrar_test_error(error-problema-incorrecto "El campo \"problema\" debe ser \"3SAT\"")
+registrar_test_error(error-variable-vacia "el nombre no puede estar vacío")
+registrar_test_error(error-variable-guion "no puede empezar por '-'")
+registrar_test_error(error-variable-espacios "no puede contener espacios")
+registrar_test_error(error-variable-duplicada "nombre duplicado")
+registrar_test_error(error-sin-clausulas "Debe haber al menos 1 cláusula")
+registrar_test_error(error-clausula-cuatro-literales "se esperaban 3 literales y hay 4")
+registrar_test_error(error-literal-vacio "literal vacío")
+registrar_test_error(error-variable-no-declarada "variable no declarada")
+
+add_test(NAME error_salida_carpeta_inexistente
+         COMMAND reduccion "${DIRECTORIO_ENTRADAS}/ejemplo-correcto.json"
+                           "${CMAKE_CURRENT_BINARY_DIR}/carpeta_inexistente/salida.json")
+set_tests_properties(error_salida_carpeta_inexistente PROPERTIES
+                     PASS_REGULAR_EXPRESSION "No se puede crear el fichero de salida")
+
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_test(NAME equivalencia_aleatoria
+         COMMAND ${Python3_EXECUTABLE}
+                 "${PROJECT_SOURCE_DIR}/herramientas/comprobar_equivalencia.py"
+                 $<TARGET_FILE:reduccion>)

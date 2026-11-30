@@ -27,7 +27,7 @@ Para añadir una:
                         PASS_REGULAR_EXPRESSION "Clave repetida")
    ```
 3. Si es una entrada **válida**, guardar también su salida esperada en `instancias/salidas/` **con el mismo nombre**,
-   generada con el programa y **revisada a mano** (no fiarse de la salida sin mirarla), y compararla como hace
+   generada con el programa y **revisada a mano** (no fiarse de la salida sin mirarla) - ya revisadas, y compararla como hace
    `salida_igual_a_esperada`.
 
 **Reglas:**
