@@ -9,7 +9,7 @@ ctest --test-dir build --output-on-failure          # todas
 ctest --test-dir build -R humo_                      # solo las que contienen "humo_"
 ```
 
-## 1. Pruebas del programa completo (ya hay 10)
+## 1. Pruebas del programa completo
 
 Están en `tests/CMakeLists.txt`. Ejecutan `reduccion` y comprueban lo que muestra.
 Para añadir una:
@@ -37,7 +37,7 @@ Para añadir una:
 - Si una prueba depende de otra, se encadenan con `FIXTURES_SETUP` / `FIXTURES_REQUIRED`
   (ver `salida_igual_a_esperada`). No se puede suponer un orden de ejecución.
 
-## 2. Pruebas unitarias (pendiente: decidir el framework)
+## 2. Pruebas unitarias - Decidido usar GoogleTest
 
 Permiten probar cada clase por separado y llegar a errores que el programa completo no alcanza.
 La librería `reduccion_lib` contiene todo el código salvo `main.cc`, así que una prueba solo tiene que enlazar con ella.
@@ -46,8 +46,6 @@ Hay dos métodos pensados para esto, que no necesitan ficheros:
 - `LectorFormula::LeerCadena(texto_json)`: lee una fórmula desde una cadena.
 - `EscritorInstancia::ATexto(instancia)`: devuelve el JSON de salida como cadena.
 
-Recomendación: **GoogleTest** (se descargaría con `FetchContent`, igual que nlohmann/json).
-Antes de empezar, decidid el framework y avisad a coordinación para integrarlo en CMake.
 
 ## 3. Qué falta por cubrir
 
