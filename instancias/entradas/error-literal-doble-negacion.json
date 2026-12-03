@@ -1,0 +1,6 @@
+{
+  "problema": "3SAT",
+  "descripcion": "La doble negación no se admite: \"--x1\" busca la variable \"-x1\", que no existe.",
+  "variables": ["x1"],
+  "clausulas": [["--x1", "x1", "x1"]]
+}

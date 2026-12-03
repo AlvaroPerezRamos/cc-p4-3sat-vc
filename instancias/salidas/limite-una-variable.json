@@ -1,0 +1,20 @@
+{
+  "problema": "VERTEX_COVER",
+  "B": 3,
+  "vertices": [
+    {"id":0,"tipo":"variable","literal":"x1"},
+    {"id":1,"tipo":"variable","literal":"-x1"},
+    {"id":2,"tipo":"clausula","clausula":0,"literal":"x1"},
+    {"id":3,"tipo":"clausula","clausula":0,"literal":"x1"},
+    {"id":4,"tipo":"clausula","clausula":0,"literal":"x1"}
+  ],
+  "aristas": [
+    [0, 1],
+    [2, 3],
+    [2, 4],
+    [3, 4],
+    [2, 0],
+    [3, 0],
+    [4, 0]
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "problema": "3SAT",
+  "descripcion": "Ejemplo de la figura 3.3 de Garey y Johnson: (u1 ∨ ¬u3 ∨ ¬u4) ∧ (¬u1 ∨ u2 ∨ ¬u4).",
+  "variables": ["u1", "u2", "u3", "u4"],
+  "clausulas": [["u1", "-u3", "-u4"], ["-u1", "u2", "-u4"]]
+}

@@ -1,0 +1,5 @@
+{
+  "problema": "3sat",
+  "variables": ["x1"],
+  "clausulas": [["x1", "x1", "x1"]]
+}

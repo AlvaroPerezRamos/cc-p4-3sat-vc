@@ -1,0 +1,9 @@
+{
+  "problema": "3SAT",
+  "descripcion": "Fórmula satisfacible de 5 variables y 6 cláusulas (por ejemplo, con x1 = x3 = x5 = verdadero y x2 = x4 = falso).",
+  "variables": ["x1", "x2", "x3", "x4", "x5"],
+  "clausulas": [
+    ["x1", "x2", "-x3"], ["-x1", "x3", "x4"], ["x2", "-x4", "x5"],
+    ["-x2", "x3", "-x5"], ["x1", "-x4", "-x5"], ["-x1", "-x2", "x5"]
+  ]
+}
