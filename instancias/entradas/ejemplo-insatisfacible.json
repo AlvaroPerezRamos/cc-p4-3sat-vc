@@ -1,0 +1,9 @@
+{
+  "problema": "3SAT",
+  "descripcion": "Insatisfacible: las 8 cláusulas posibles sobre x1, x2, x3; cada asignación falsea exactamente una.",
+  "variables": ["x1", "x2", "x3"],
+  "clausulas": [
+    ["x1", "x2", "x3"], ["x1", "x2", "-x3"], ["x1", "-x2", "x3"], ["x1", "-x2", "-x3"],
+    ["-x1", "x2", "x3"], ["-x1", "x2", "-x3"], ["-x1", "-x2", "x3"], ["-x1", "-x2", "-x3"]
+  ]
+}

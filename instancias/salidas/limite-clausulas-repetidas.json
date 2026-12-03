@@ -1,0 +1,35 @@
+{
+  "problema": "VERTEX_COVER",
+  "B": 7,
+  "vertices": [
+    {"id":0,"tipo":"variable","literal":"x1"},
+    {"id":1,"tipo":"variable","literal":"-x1"},
+    {"id":2,"tipo":"variable","literal":"x2"},
+    {"id":3,"tipo":"variable","literal":"-x2"},
+    {"id":4,"tipo":"variable","literal":"x3"},
+    {"id":5,"tipo":"variable","literal":"-x3"},
+    {"id":6,"tipo":"clausula","clausula":0,"literal":"x1"},
+    {"id":7,"tipo":"clausula","clausula":0,"literal":"-x2"},
+    {"id":8,"tipo":"clausula","clausula":0,"literal":"x3"},
+    {"id":9,"tipo":"clausula","clausula":1,"literal":"x1"},
+    {"id":10,"tipo":"clausula","clausula":1,"literal":"-x2"},
+    {"id":11,"tipo":"clausula","clausula":1,"literal":"x3"}
+  ],
+  "aristas": [
+    [0, 1],
+    [2, 3],
+    [4, 5],
+    [6, 7],
+    [6, 8],
+    [7, 8],
+    [9, 10],
+    [9, 11],
+    [10, 11],
+    [6, 0],
+    [7, 3],
+    [8, 4],
+    [9, 0],
+    [10, 3],
+    [11, 4]
+  ]
+}

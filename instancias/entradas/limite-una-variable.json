@@ -1,0 +1,6 @@
+{
+  "problema": "3SAT",
+  "descripcion": "Caso límite válido: la instancia más pequeña posible, 1 variable y 1 cláusula.",
+  "variables": ["x1"],
+  "clausulas": [["x1", "x1", "x1"]]
+}

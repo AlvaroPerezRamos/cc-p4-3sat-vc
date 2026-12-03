@@ -1,0 +1,6 @@
+{
+  "problema": "3SAT",
+  "descripcion": "Caso límite válido: los nombres no tienen por qué ser x1, x2...; se admiten letras, guiones bajos, números y caracteres UTF-8.",
+  "variables": ["llueve", "hace_frio", "año2", "p-q"],
+  "clausulas": [["llueve", "-hace_frio", "año2"], ["-llueve", "p-q", "-año2"]]
+}

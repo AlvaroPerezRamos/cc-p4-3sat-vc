@@ -1,0 +1,6 @@
+{
+  "problema": "3SAT",
+  "descripcion": "Caso límite válido: literales complementarios en la misma cláusula.",
+  "variables": ["x1", "x2"],
+  "clausulas": [["x1", "-x1", "x2"]]
+}
