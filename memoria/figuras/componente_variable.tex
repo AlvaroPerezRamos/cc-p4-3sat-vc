@@ -1,0 +1,12 @@
+% Componente de variable — B
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \node[vertice] (literalPositivo) at (0, 0) {$x_i$};
+    \node[vertice] (literalNegativo) at (2.5, 0) {$\Negado{x}_i$};
+    \draw (literalPositivo) -- (literalNegativo);
+\end{tikzpicture}
+\caption{Componente asociado a la variable $x_i$: un vértice por literal y una
+arista entre ambos.}
+\label{fig:componente-variable}
+\end{figure}

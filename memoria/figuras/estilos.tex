@@ -1,0 +1,9 @@
+% ============================================================
+% Estilos TikZ comunes a todas las figuras de grafos.
+% Se cargan una vez en main.tex; no redefinirlos en cada figura.
+% ============================================================
+\tikzset{
+    vertice/.style={circle, draw, minimum size=9mm, inner sep=0pt},
+    enCobertura/.style={vertice, fill=gray!30},
+    aristaComunicacion/.style={dashed}
+}

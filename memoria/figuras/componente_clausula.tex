@@ -1,0 +1,28 @@
+% Componente de cláusula — B
+% Los vértices de variable a los que llegan las aristas de comunicación se
+% dibujan con borde punteado: no forman parte del componente.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    % Triángulo de la cláusula c_j
+    \node[vertice] (clausulaPrimero) at (2.5, 0) {$a_{j,1}$};
+    \node[vertice] (clausulaSegundo) at (1.4, -1.8) {$a_{j,2}$};
+    \node[vertice] (clausulaTercero) at (3.6, -1.8) {$a_{j,3}$};
+    \draw (clausulaPrimero) -- (clausulaSegundo)
+          (clausulaPrimero) -- (clausulaTercero)
+          (clausulaSegundo) -- (clausulaTercero);
+
+    % Vértices de variable de cada literal (fuera del componente)
+    \node[vertice, dotted] (literalPrimero) at (2.5, 1.9) {$\ell_{j,1}$};
+    \node[vertice, dotted] (literalSegundo) at (-0.4, -1.8) {$\ell_{j,2}$};
+    \node[vertice, dotted] (literalTercero) at (5.4, -1.8) {$\ell_{j,3}$};
+    \draw[aristaComunicacion] (clausulaPrimero) -- (literalPrimero)
+                              (clausulaSegundo) -- (literalSegundo)
+                              (clausulaTercero) -- (literalTercero);
+\end{tikzpicture}
+\caption{Componente asociado a la cláusula
+$c_j = \{\ell_{j,1}, \ell_{j,2}, \ell_{j,3}\}$: un triángulo, con las aristas de
+comunicación (discontinuas) hacia los vértices de variable de sus literales
+(punteados).}
+\label{fig:componente-clausula}
+\end{figure}
