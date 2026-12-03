@@ -17,6 +17,9 @@
 #   cmake -S . -B build -DCOBERTURA=ON
 #   cmake --build build && ctest --test-dir build
 #   cmake --build build --target cobertura
+#
+# Memoria (requiere LaTeX y latexmk; ver memoria/README.md):
+#   cmake --build build --target memoria      -> build/memoria/main.pdf
 # =============================================================================
 
 cmake_minimum_required(VERSION 3.16)
@@ -155,4 +158,22 @@ if(COBERTURA)
   else()
     message(WARNING "COBERTURA=ON pero no se encuentra gcovr (pip install gcovr)")
   endif()
+endif()
+
+# -----------------------------------------------------------------------------
+# Memoria
+# Objetivo "memoria": compila memoria/main.tex con latexmk (pdfLaTeX + Biber).
+# No forma parte de "all": solo se ejecuta si se pide, así que no afecta al
+# CI ni a quien no tenga LaTeX instalado. Si falta latexmk, no se crea.
+# Los auxiliares y el PDF van a build/memoria/ para no ensuciar memoria/.
+# -----------------------------------------------------------------------------
+find_program(RUTA_LATEXMK latexmk)
+if(RUTA_LATEXMK AND EXISTS "${PROJECT_SOURCE_DIR}/memoria/main.tex")
+  add_custom_target(memoria
+    COMMAND ${RUTA_LATEXMK} -pdf -interaction=nonstopmode -halt-on-error
+            -outdir=${PROJECT_BINARY_DIR}/memoria main.tex
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/memoria"
+    COMMENT "Compilando la memoria en build/memoria/main.pdf"
+    VERBATIM
+  )
 endif()
