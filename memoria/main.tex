@@ -1,0 +1,226 @@
+\documentclass[a4paper,12pt,oneside]{article}
+
+% ============================================================
+% ORGANIZACIÓN DEL PROYECTO
+%   secciones/   texto de cada apartado (responsable en cada fichero)
+%   algoritmos/  pseudocódigo, un algoritmo por fichero
+%   figuras/     figuras TikZ, una por fichero (+ estilos.tex comunes)
+%   tablas/      tablas, una por fichero
+%   listados/    ejemplos de entrada y salida (JSON)
+%   imagenes/    imágenes externas (logo de la ULL)
+% Compilar con pdfLaTeX + Biber (Overleaf ejecuta Biber automáticamente).
+% ============================================================
+
+% ============================================================
+% PAQUETES
+% ============================================================
+
+% --- Idioma y codificación ---
+\usepackage[utf8]{inputenc}        % Tildes, ñ, etc. escritas directamente
+\usepackage[T1]{fontenc}           % Codificación de fuente correcta para acentos
+\usepackage[english,spanish,es-noshorthands]{babel}  % spanish al final = idioma principal;
+                                    % es-noshorthands: sin él, "- y "-- dentro de \texttt{} se
+                                    % interpretan como atajos de babel y se pierden las comillas
+\usepackage{csquotes}              % \enquote{} — comillas tipográficas correctas en español,
+                                    % además recomendado por biblatex para el manejo de citas
+
+% --- Maquetación de página ---
+\usepackage[top=2cm, bottom=2cm, left=2cm, right=2cm]{geometry}
+\usepackage{microtype}
+
+% --- Imágenes y figuras ---
+% imagenes/: imágenes externas (logo, capturas).
+% figuras/:  figuras TikZ en .tex, una por fichero.
+\usepackage{graphicx}
+\graphicspath{{imagenes/}}
+\usepackage{float}                 % Posicionamiento forzado [H]
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}                  % Grafos de la reducción (gadgets y ejemplo)
+\usetikzlibrary{babel, positioning, calc}
+\input{figuras/estilos}            % Estilos comunes de vértices y aristas
+
+% --- Tablas ---
+% Se descarta "tabu" (paquete sin mantenimiento y con bugs conocidos).
+% Con array + booktabs + longtable + multirow es suficiente y más estable.
+\usepackage{booktabs}              % Líneas de calidad tipográfica (\toprule, \midrule, \bottomrule)
+\usepackage{array}                 % Control avanzado de columnas
+\usepackage{tabularx}              % Columnas "X" que reparten el ancho de página
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+                                    % Variante de X sin justificar
+\usepackage{multirow}              % Celdas que ocupan varias filas
+\usepackage{longtable}             % Tablas que ocupan más de una página
+\usepackage[table]{xcolor}         % Colores; con "table" habilita \rowcolor y \rowcolors
+
+% --- Matemáticas ---
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}               % \mathbb, \leq, \geq, etc.
+\usepackage{amsthm}                % Entornos de definición, teorema y demostración
+
+% --- Entornos teóricos en español ---
+% Numeración por sección (Definición 2.1, Teorema 3.1...). Comparten
+% contador para que el orden de lectura sea el orden de numeración.
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}[section]
+\newtheorem{ejemplo}[definicion]{Ejemplo}
+\theoremstyle{plain}
+\newtheorem{teorema}[definicion]{Teorema}
+\newtheorem{lema}[definicion]{Lema}
+\newtheorem{corolario}[definicion]{Corolario}
+\renewcommand{\proofname}{Demostración}
+
+% --- Notación común del trabajo ---
+% Acordada en la reunión inicial. Si se cambia, se cambia AQUÍ y en
+% docs/formato.md, nunca a mano dentro de una sección.
+\newcommand{\ProblemaSAT}{\textup{\textsc{3SAT}}}   % \textup: evita versalita cursiva (no existe)
+\newcommand{\ProblemaVC}{\textup{\textsc{Vertex Cover}}}
+\newcommand{\Reduce}{\leq_{p}}      % Reducción polinomial
+\newcommand{\Negado}[1]{\overline{#1}} % Literal negado: \Negado{x}_1
+\newcommand{\Cota}{B}               % Cota de la cobertura (K en Garey y Johnson;
+                                    % B en la asignatura, en el código y en el JSON)
+
+% --- Pseudocódigo de algoritmos ---
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Algoritmo}   % Pie de los algoritmos en español
+\renewcommand{\listalgorithmname}{Índice de Algoritmos}
+
+% --- Listados de código ---
+\usepackage{listings}
+\lstset{
+    basicstyle=\ttfamily\small,
+    columns=fullflexible,
+    keepspaces=true,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!10},
+    captionpos=b
+}
+% Definición mínima de JSON para los ejemplos de listados/
+% listings no admite caracteres UTF-8 de varios bytes con pdfLaTeX: las
+% tildes y los símbolos lógicos de los ficheros JSON se traducen con
+% literate (todo en una única clave: una segunda literate= anularía la primera).
+\lstdefinelanguage{json}{
+    string=[s]{"}{"},
+    stringstyle=\color{blue!60!black},
+    literate={:}{{{\color{red!60!black}{:}}}}1
+             {,}{{{\color{red!60!black}{,}}}}1
+             {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+             {∨}{{$\lor$}}1 {∧}{{$\land$}}1 {¬}{{$\neg$}}1
+}
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de Listados}
+
+% --- Listas ---
+\usepackage{enumitem}
+\setlist{noitemsep, topsep=2pt}
+
+% --- Referencias bibliográficas (estándar del TFG) ---
+% Estilo numérico comprimido ([1, 3–5]) y bibliografía separada por
+% tipo de recurso. defernumbers=true hace que la numeración siga el
+% orden en que se imprimen las subbibliografías.
+% Claves Better BibTeX: autor + año + primera palabra del título.
+\usepackage[backend=biber, style=numeric-comp, sorting=nyt,
+            defernumbers=true, backref=true]{biblatex}
+\addbibresource{Referencias.bib}
+
+% --- Enlaces internos ---
+\usepackage[hidelinks]{hyperref}   % Enlaces sin cajas de color (cargar casi al final)
+
+% ============================================================
+% NOMBRES EN ESPAÑOL PARA LISTADOS
+% Debe ir en el PREÁMBULO: babel ejecuta \captionsspanish una sola vez.
+% ============================================================
+\addto\captionsspanish{%
+  \renewcommand\tablename{Tabla}
+  \renewcommand\listtablename{Índice de Tablas}
+  \renewcommand\listfigurename{Índice de Figuras}
+}
+
+% ============================================================
+% MACRO AUXILIAR PARA LA PORTADA
+% ============================================================
+\newcommand{\HRule}{\rule{\linewidth}{1mm}}
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Portada
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{empty}
+\thispagestyle{empty}
+
+\setlength{\parindent}{0mm}
+\setlength{\parskip}{0mm}
+
+\vspace*{\stretch{0.5}}
+
+\begin{center}
+\includegraphics[scale=0.8]{escuela-ingenieria-tecnologia-original}\\[10mm]
+{\Huge Complejidad Computacional \\[3mm]
+ \LARGE Reducción polinomial: \ProblemaSAT{} $\Reduce$ \ProblemaVC \\[3mm]
+ \Large Curso 2026-2027 · Grupo 3}
+\end{center}
+
+\HRule
+\begin{center}
+    {\Large
+    Andrés David Riera Rivera \\
+    Daniel Palenzuela Álvarez \\
+    Lucas de Vera Gil \\
+    Álvaro Pérez Ramos \\
+    Alejandro Feo Martín \\
+    Celia Pérez Martín\par}
+    \vspace{5mm}
+\end{center}
+\HRule
+\vspace*{\stretch{2}}
+\begin{center}
+  \Large La Laguna, \today
+\end{center}
+
+\setlength{\parindent}{5mm}
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Índices
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pagestyle{plain}
+\tableofcontents
+\listoffigures
+\listoftables
+\listofalgorithms
+\lstlistoflistings
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Secciones (responsable entre paréntesis; ver README del repositorio)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{secciones/introduccion}\newpage      % Todos (redacta A)
+\input{secciones/problemas}\newpage         % A – Problemas
+\input{secciones/reduccion}\newpage         % B – Construcción (+ pseudocódigo de E)
+\input{secciones/correccion}\newpage        % C – Corrección y complejidad
+\input{secciones/implementacion}\newpage    % D – Datos y E/S, E – Algoritmo
+\input{secciones/pruebas}\newpage           % F – Pruebas e integración
+\input{secciones/conclusiones}              % Todos
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Bibliografía
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\printbibheading[title={Referencias}]
+\addcontentsline{toc}{section}{Referencias}
+\printbibliography[type=book, heading=subbibliography, title={Libros}]
+\printbibliography[type=article, heading=subbibliography, title={Artículos de revista}]
+\printbibliography[type=inproceedings, heading=subbibliography, title={Actas de congresos}]
+\printbibliography[type=incollection, heading=subbibliography, title={Capítulos de libro}]
+\printbibliography[type=online, heading=subbibliography, title={Recursos en línea}]
+\end{document}

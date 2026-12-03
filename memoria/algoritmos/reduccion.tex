@@ -1,0 +1,34 @@
+% ============================================================
+% Algoritmo de la reducción — E (lo incluye B en reduccion.tex)
+% Debe coincidir paso a paso con el código real: el orden en que se
+% crean vértices y aristas es el de docs/formato.md.
+% ============================================================
+\begin{algorithm}[H]
+\caption{Transformación de una instancia de \ProblemaSAT{} en una de \ProblemaVC}
+\label{alg:reduccion}
+\begin{algorithmic}[1]
+\Require Instancia $C = \{c_1,\dots,c_m\}$ de \ProblemaSAT{} sobre $x_1,\dots,x_n$,
+         donde $c_j = \{\ell_{j,1}, \ell_{j,2}, \ell_{j,3}\}$
+\Ensure Grafo $G=(V,E)$ y entero $\Cota$
+\State $V \gets \emptyset$; \quad $E \gets \emptyset$
+\Statex \textit{Componentes de variable}
+\For{$i \gets 1$ \textbf{to} $n$}\label{lin:variables}
+  \State $V \gets V \cup \{x_i, \Negado{x}_i\}$
+  \State $E \gets E \cup \{\{x_i, \Negado{x}_i\}\}$
+\EndFor
+\Statex \textit{Componentes de cláusula}
+\For{$j \gets 1$ \textbf{to} $m$}\label{lin:clausulas}
+  \State $V \gets V \cup \{a_{j,1}, a_{j,2}, a_{j,3}\}$
+  \State $E \gets E \cup \{\{a_{j,1}, a_{j,2}\}, \{a_{j,1}, a_{j,3}\}, \{a_{j,2}, a_{j,3}\}\}$
+\EndFor
+\Statex \textit{Aristas de comunicación}
+\For{$j \gets 1$ \textbf{to} $m$}\label{lin:comunicacion}
+  \For{$k \gets 1$ \textbf{to} $3$}
+    \State $E \gets E \cup \{\{a_{j,k}, \ell_{j,k}\}\}$
+      \Comment{$\ell_{j,k}$: vértice de variable de ese literal}
+  \EndFor
+\EndFor
+\State $\Cota \gets n + 2m$\label{lin:cota}
+\State \Return $(G, \Cota)$
+\end{algorithmic}
+\end{algorithm}

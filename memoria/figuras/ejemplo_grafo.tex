@@ -1,0 +1,48 @@
+% Grafo completo del ejemplo acordado en la reunión inicial — B
+% Fórmula: (x1 ∨ ¬x2 ∨ x3) ∧ (¬x1 ∨ x2 ∨ x3), la de ejemplo-correcto.json.
+% Sombreados (enCobertura): la cobertura que se obtiene de la asignación
+% x1 = x2 = x3 = V. En c1 queda fuera a_{1,1} (literal x1) y en c2, a_{2,2}
+% (literal x2). Disposición como en la figura 3.3 de Garey y Johnson.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    % Componentes de variable (fila superior)
+    \node[enCobertura] (positivoX1) at (0, 0)   {$x_1$};
+    \node[vertice]     (negativoX1) at (1.6, 0) {$\Negado{x}_1$};
+    \node[enCobertura] (positivoX2) at (4.0, 0) {$x_2$};
+    \node[vertice]     (negativoX2) at (5.6, 0) {$\Negado{x}_2$};
+    \node[enCobertura] (positivoX3) at (8.0, 0) {$x_3$};
+    \node[vertice]     (negativoX3) at (9.6, 0) {$\Negado{x}_3$};
+    \draw (positivoX1) -- (negativoX1)
+          (positivoX2) -- (negativoX2)
+          (positivoX3) -- (negativoX3);
+
+    % Componente de c1 = {x1, ¬x2, x3}. Cada vértice se coloca del lado de su
+    % literal para que las aristas de comunicación no atraviesen el triángulo.
+    \node[vertice]     (clausula1Primero) at (1.8, -4.0) {$a_{1,1}$};
+    \node[enCobertura] (clausula1Segundo) at (2.8, -2.4) {$a_{1,2}$};
+    \node[enCobertura] (clausula1Tercero) at (3.8, -4.0) {$a_{1,3}$};
+    \draw (clausula1Primero) -- (clausula1Segundo)
+          (clausula1Primero) -- (clausula1Tercero)
+          (clausula1Segundo) -- (clausula1Tercero);
+
+    % Componente de c2 = {¬x1, x2, x3}
+    \node[enCobertura] (clausula2Primero) at (7.2, -2.4) {$a_{2,1}$};
+    \node[vertice]     (clausula2Segundo) at (6.2, -4.0) {$a_{2,2}$};
+    \node[enCobertura] (clausula2Tercero) at (8.2, -4.0) {$a_{2,3}$};
+    \draw (clausula2Primero) -- (clausula2Segundo)
+          (clausula2Primero) -- (clausula2Tercero)
+          (clausula2Segundo) -- (clausula2Tercero);
+
+    % Aristas de comunicación
+    \draw[aristaComunicacion] (clausula1Primero) -- (positivoX1)
+                              (clausula1Segundo) -- (negativoX2)
+                              (clausula1Tercero) -- (positivoX3)
+                              (clausula2Primero) -- (negativoX1)
+                              (clausula2Segundo) -- (positivoX2)
+                              (clausula2Tercero) -- (positivoX3);
+\end{tikzpicture}
+\caption{Grafo obtenido a partir de la fórmula del Ejemplo~\ref{ej:reduccion},
+con $\Cota = 7$. Los vértices sombreados forman una cobertura de tamaño 7.}
+\label{fig:ejemplo-grafo}
+\end{figure}

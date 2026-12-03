@@ -1,0 +1,158 @@
+% ============================================================
+% Construcción de la reducción — B (pseudocódigo: E)
+% Sigue la demostración del Teorema 3.3 de Garey y Johnson
+% (pp. 54-56, figura 3.3 en la p. 55). Allí las variables son u_i y los
+% vértices de cláusula a_1[j], a_2[j], a_3[j]; aquí se usan x_i y a_{j,k}
+% para coincidir con el resto de la memoria y con el Algoritmo 1.
+% ============================================================
+\section{Construcción de la reducción}
+\label{sec:reduccion}
+
+Sea $C = \{c_1, \ldots, c_m\}$ una instancia de \ProblemaSAT{} sobre el conjunto
+de variables $U = \{x_1, \ldots, x_n\}$, y sea
+$c_j = \{\ell_{j,1}, \ell_{j,2}, \ell_{j,3}\}$ la $j$-ésima cláusula, donde cada
+$\ell_{j,k}$ es un literal $x_i$ o $\Negado{x}_i$. A partir de ella se construye
+un grafo $G = (V, E)$ y una cota $\Cota$ tales que $C$ es satisfacible si y solo
+si $G$ tiene una cobertura de vértices de tamaño $\Cota$ o menor. La
+construcción es la de \textcite[pp.~54--56]{garey1979computers} y se compone de
+tres piezas: un componente por variable, un componente por cláusula y unas
+aristas que los comunican.
+
+La idea es que la cobertura \enquote{codifique} una asignación de verdad. Los
+componentes de variable obligan a elegir, para cada variable, cuál de sus dos
+literales es verdadero; los de cláusula obligan a dejar fuera de la cobertura
+exactamente un literal de cada cláusula, y las aristas de comunicación solo
+permiten dejar fuera un literal que la asignación haga verdadero.
+
+\subsection{Componentes de variable}
+\label{subsec:componente-variable}
+
+Para cada variable $x_i \in U$ se añaden dos vértices, $x_i$ y $\Negado{x}_i$,
+uno por cada literal, unidos por una arista (Figura~\ref{fig:componente-variable}):
+\[
+  V_i = \{x_i, \Negado{x}_i\}, \qquad E_i = \{\{x_i, \Negado{x}_i\}\}.
+\]
+Toda cobertura debe contener al menos uno de los dos extremos de esa arista. Si
+contiene exactamente uno, se puede leer como el valor de la variable: $x_i$ es
+verdadera cuando el vértice $x_i$ está en la cobertura, y falsa cuando lo está
+$\Negado{x}_i$.
+
+\input{figuras/componente_variable}
+
+\subsection{Componentes de cláusula}
+\label{subsec:componente-clausula}
+
+Para cada cláusula $c_j \in C$ se añaden tres vértices $a_{j,1}$, $a_{j,2}$ y
+$a_{j,3}$, uno por literal, unidos dos a dos formando un triángulo
+(Figura~\ref{fig:componente-clausula}):
+\[
+  V'_j = \{a_{j,1}, a_{j,2}, a_{j,3}\}, \qquad
+  E'_j = \{\{a_{j,1}, a_{j,2}\}, \{a_{j,1}, a_{j,3}\}, \{a_{j,2}, a_{j,3}\}\}.
+\]
+Para cubrir un triángulo hacen falta al menos dos de sus vértices: si solo uno
+estuviera en la cobertura, la arista que une los otros dos quedaría sin cubrir.
+Con dos basta, de modo que una cobertura ajustada deja fuera exactamente un
+vértice de cada triángulo. Ese vértice representa el literal que
+\enquote{satisface} la cláusula.
+
+\input{figuras/componente_clausula}
+
+\subsection{Aristas de comunicación}
+\label{subsec:aristas-comunicacion}
+
+Los componentes anteriores son independientes entre sí; las aristas de
+comunicación los relacionan. Cada vértice de cláusula $a_{j,k}$ se une con el
+vértice de variable del literal que representa, $\ell_{j,k}$:
+\[
+  E''_j = \{\{a_{j,1}, \ell_{j,1}\}, \{a_{j,2}, \ell_{j,2}\}, \{a_{j,3}, \ell_{j,3}\}\}.
+\]
+Por ejemplo, si $c_j = \{x_1, \Negado{x}_2, x_3\}$, las aristas son
+$\{a_{j,1}, x_1\}$, $\{a_{j,2}, \Negado{x}_2\}$ y $\{a_{j,3}, x_3\}$. En las
+figuras se dibujan con línea discontinua.
+
+Estas aristas son las que transmiten la asignación a las cláusulas. Si el
+vértice $a_{j,k}$ queda fuera de la cobertura, su arista de comunicación solo
+puede estar cubierta por el otro extremo, el vértice de variable $\ell_{j,k}$;
+es decir, el literal $\ell_{j,k}$ tiene que ser verdadero.
+
+El grafo completo es la unión de todas las piezas:
+\[
+  V = \bigcup_{i=1}^{n} V_i \;\cup\; \bigcup_{j=1}^{m} V'_j, \qquad
+  E = \bigcup_{i=1}^{n} E_i \;\cup\; \bigcup_{j=1}^{m} \left(E'_j \cup E''_j\right),
+\]
+con $|V| = 2n + 3m$ vértices y $|E| = n + 3m + 3m = n + 6m$ aristas.
+
+\subsection{Valor de la cota \texorpdfstring{$\Cota$}{B}}
+\label{subsec:cota}
+
+La cota se fija en
+\[
+  \Cota = n + 2m.
+\]
+No es un valor arbitrario: es el tamaño \emph{mínimo} que puede tener cualquier
+cobertura de $G$. Cada arista de variable exige al menos un vértice de su
+componente y cada triángulo exige al menos dos; como los $n$ componentes de
+variable y los $m$ de cláusula no comparten vértices, toda cobertura tiene al
+menos $n \cdot 1 + m \cdot 2 = n + 2m$ vértices.
+
+Al tomar $\Cota$ igual a ese mínimo, una cobertura de tamaño $\Cota$ o menor no
+tiene ningún vértice \enquote{de sobra}: contiene exactamente un vértice de cada
+componente de variable y exactamente dos de cada triángulo. Lo primero hace que
+la cobertura defina una asignación de verdad sin ambigüedad (no puede contener a
+la vez $x_i$ y $\Negado{x}_i$); lo segundo, que cada cláusula deje fuera un
+único vértice, cuyo literal debe ser verdadero por la arista de comunicación.
+Con una cota mayor, la cobertura podría incluir los dos vértices de una variable
+o los tres de un triángulo, y dejaría de reflejar una asignación. La
+Sección~\ref{sec:correccion} convierte este razonamiento en una demostración.
+
+Además, $\Cota$ cumple los requisitos de la Definición~\ref{def:vc}: es positivo
+porque $m \geq 1$, y $\Cota = n + 2m \leq 2n + 3m = |V|$.
+
+\subsection{Ejemplo}
+\label{subsec:ejemplo-reduccion}
+
+\begin{ejemplo}
+\label{ej:reduccion}
+Se aplica la construcción a la fórmula del Ejemplo~\ref{ej:3sat}, la misma que
+se usa en las pruebas (\texttt{ejemplo-correcto.json}) y en la presentación:
+\[
+  C = \{c_1, c_2\}, \qquad
+  c_1 = \{x_1, \Negado{x}_2, x_3\}, \qquad
+  c_2 = \{\Negado{x}_1, x_2, x_3\},
+\]
+con $n = 3$ y $m = 2$. Se obtienen:
+\begin{itemize}
+  \item $2n = 6$ vértices de variable, $x_1, \Negado{x}_1, x_2, \Negado{x}_2,
+        x_3, \Negado{x}_3$, y $n = 3$ aristas de variable;
+  \item $3m = 6$ vértices de cláusula, $a_{1,1}, a_{1,2}, a_{1,3}$ y
+        $a_{2,1}, a_{2,2}, a_{2,3}$, y $3m = 6$ aristas de triángulo;
+  \item $3m = 6$ aristas de comunicación: $\{a_{1,1}, x_1\}$,
+        $\{a_{1,2}, \Negado{x}_2\}$, $\{a_{1,3}, x_3\}$, $\{a_{2,1}, \Negado{x}_1\}$,
+        $\{a_{2,2}, x_2\}$ y $\{a_{2,3}, x_3\}$;
+  \item la cota $\Cota = 3 + 2 \cdot 2 = 7$.
+\end{itemize}
+En total, $|V| = 12$ y $|E| = 15$, como en la salida del programa
+(Listado~\ref{lst:salida}). La Figura~\ref{fig:ejemplo-grafo} muestra el grafo.
+Los vértices sombreados forman una cobertura de tamaño $7 = \Cota$, obtenida de
+la asignación $t(x_1) = t(x_2) = t(x_3) = \mathrm{V}$: los vértices $x_1$, $x_2$
+y $x_3$ y, en cada triángulo, los dos vértices distintos del primer literal
+verdadero de la cláusula ($x_1$ en $c_1$ y $x_2$ en $c_2$).
+\end{ejemplo}
+
+\input{figuras/ejemplo_grafo}
+
+\subsection{Algoritmo de la reducción}
+\label{subsec:algoritmo-reduccion}
+
+El Algoritmo~\ref{alg:reduccion} recoge la construcción en el mismo orden en
+que la realiza el programa: primero los componentes de variable
+(línea~\ref{lin:variables}), después los triángulos
+(línea~\ref{lin:clausulas}), a continuación las aristas de comunicación
+(línea~\ref{lin:comunicacion}) y, por último, la cota
+(línea~\ref{lin:cota}). Las aristas de comunicación se añaden en un bucle
+aparte porque necesitan que existan los vértices de variable y de cláusula que
+unen. Cada iteración realiza un número constante de operaciones, por lo que el
+algoritmo hace $O(n + m)$ pasos; la Sección~\ref{subsec:complejidad} lo
+analiza en detalle.
+
+\input{algoritmos/reduccion}

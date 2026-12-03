@@ -1,0 +1,193 @@
+% ============================================================
+% Pruebas — F
+% Batería de instancias, organización de las pruebas automáticas,
+% verificador por fuerza bruta y resultados.
+% ============================================================
+\section{Pruebas y verificación}
+\label{sec:pruebas}
+
+Las pruebas persiguen dos objetivos distintos. El primero es comprobar que el
+\emph{programa} hace lo que dice la Sección~\ref{subsec:validacion}: acepta las
+entradas válidas, rechaza las inválidas con el mensaje adecuado y escribe la
+salida acordada. El segundo es comprobar experimentalmente que la
+\emph{reducción} conserva la respuesta, como afirma el
+Teorema~\ref{teo:correccion}. Todas se ejecutan con CTest y las lanza GitHub
+Actions en cada cambio, de modo que no se puede incorporar código a la rama
+principal si alguna falla.
+
+\subsection{Batería de instancias}
+\label{subsec:bateria}
+
+Las instancias están en \texttt{instancias/entradas/} y su nombre indica qué
+prueban:
+\begin{itemize}
+  \item \texttt{ejemplo-*}: fórmulas válidas de distintos tamaños. Incluyen la
+        del Ejemplo~\ref{ej:reduccion}, la de la figura~3.3 de
+        \textcite[p.~55]{garey1979computers}, una de 5 variables y 6 cláusulas,
+        y una insatisfacible formada por las 8 cláusulas posibles sobre
+        $x_1, x_2, x_3$ (cada asignación falsea exactamente una).
+  \item \texttt{limite-*}: entradas válidas pero poco habituales: la instancia
+        mínima (una variable y una cláusula), literales repetidos o
+        complementarios, una variable que no aparece en ninguna cláusula,
+        cláusulas repetidas, nombres de variable distintos de $x_i$ (con
+        guiones bajos, guiones intermedios y caracteres no ASCII) y campos
+        adicionales que deben ignorarse.
+  \item \texttt{error-*}: 26 entradas inválidas, al menos una por cada regla de
+        la Tabla~\ref{tab:validacion}: fichero vacío, JSON mal formado, clave
+        repetida, campos ausentes o con tipo incorrecto, nombres de variable
+        vacíos, repetidos, con espacios o tabuladores, cláusulas con 2 o 4
+        literales, literales que no son cadenas, \texttt{"-"}, \texttt{"-{}-x1"}
+        o con variables no declaradas, entre otros.
+\end{itemize}
+Cada instancia válida tiene su salida esperada, con el mismo nombre, en
+\texttt{instancias/salidas/}. Estas salidas se generaron con el programa y se
+revisaron a mano y con el verificador de la Sección~\ref{subsec:verificador};
+a partir de ahí sirven de referencia: cualquier cambio que altere la salida hace
+fallar la prueba correspondiente.
+
+\subsection{Organización de las pruebas}
+\label{subsec:organizacion-pruebas}
+
+Las pruebas se dividen en grupos (Tabla~\ref{tab:grupos-pruebas}), cada uno
+en su propio fichero. El fichero principal, \texttt{tests/CMakeLists.txt}, no
+define ninguna prueba: se limita a incluir los de cada grupo. Las de los cinco primeros grupos ejecutan el
+programa completo; las unitarias prueban cada clase por separado con GoogleTest
+y llegan a casos que el programa completo no puede alcanzar, como los
+invariantes de \texttt{InstanciaVC}, que solo fallarían si la reducción
+estuviera mal implementada.
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{l c Y}
+\toprule
+\textbf{Grupo} & \textbf{Pruebas} & \textbf{Qué comprueba} \\
+\midrule
+Humo         &  6 & Ayuda (\texttt{-h}, \texttt{-{}-help}) y número de argumentos \\
+Ficheros     &  6 & Entrada inexistente o carpeta, mismo fichero de entrada y salida, salida imposible y aviso de sobrescritura \\
+Válidas      & 33 & Para cada una de las 11 entradas válidas: se genera la salida y se compara con la esperada \\
+Errores      & 26 & Cada entrada \texttt{error-*} produce su mensaje de error \\
+Equivalencia &  2 & El verificador sobre las 11 instancias válidas y sobre 80 fórmulas aleatorias \\
+Unitarias    & 40 & Cada clase por separado: fórmula, lector, instancia de VC, reductor, escritor y argumentos \\
+\midrule
+\textbf{Total} & \textbf{113} & \\
+\bottomrule
+\end{tabularx}
+\caption{Grupos de pruebas automáticas.}
+\label{tab:grupos-pruebas}
+\end{table}
+
+Las pruebas de error comprueban el \emph{mensaje} y no solo que el programa
+termine con error: de lo contrario, un fallo inesperado, como una violación de
+segmento, también contaría como el error esperado. Las pruebas unitarias
+comprueban, de forma análoga, el \emph{tipo} de la excepción.
+
+Las pruebas alcanzan el 96\,\% de las líneas del código. Las que quedan sin
+cubrir corresponden a fallos de lectura o escritura a mitad de fichero (disco
+lleno, permisos) y a las ramas de \texttt{main.cc} para errores internos, que
+solo se ejecutarían si el propio programa tuviera un fallo.
+
+\subsection{Verificador por fuerza bruta}
+\label{subsec:verificador}
+
+Las pruebas anteriores comprueban que el programa genera \emph{la} salida
+esperada, pero no que esa salida sea correcta. Para ello, el script
+\texttt{herramientas/comprobar\_equivalencia.py} comprueba directamente la
+equivalencia del Teorema~\ref{teo:correccion}: resuelve por separado la
+fórmula y el grafo, y verifica que las dos respuestas coinciden
+(Algoritmo~\ref{alg:verificador}).
+
+\begin{itemize}
+  \item \textsc{EsSatisfacible} prueba las $2^n$ asignaciones de verdad.
+  \item \textsc{TieneCobertura} se basa en que, para cualquier arista
+        $\{u, v\}$, toda cobertura contiene $u$ o $v$. Prueba las dos
+        opciones, elimina las aristas ya cubiertas y continúa con una unidad
+        menos de presupuesto. El árbol de búsqueda tiene profundidad a lo sumo
+        $\Cota$ y dos ramas por nivel, de modo que el coste es
+        $O(2^{\Cota} \cdot |E|)$.
+\end{itemize}
+
+Ambos procedimientos son exponenciales, como cabe esperar al resolver dos
+problemas NP-completos, y por eso el verificador solo es aplicable a instancias
+pequeñas. No supone una limitación para el objetivo de las pruebas: un error en
+la construcción, como una arista de comunicación hacia el literal equivocado o
+una cota mal calculada, ya se manifiesta en fórmulas de pocas variables. Además,
+la exploración de \textsc{TieneCobertura} termina en cuanto encuentra una
+cobertura, por lo que en la práctica es rápida en las instancias
+satisfacibles; las insatisfacibles son el caso costoso, ya que obligan a
+recorrer el árbol completo.
+
+El script funciona de dos formas. Con la opción \texttt{-{}-instancias}
+comprueba los ficheros de entrada indicados. Sin ella, genera fórmulas
+aleatorias de una o dos variables y entre dos y seis cláusulas en una carpeta
+temporal, con semilla fija para que el resultado sea reproducible. Las fórmulas
+son tan pequeñas a propósito: con pocas variables y bastantes cláusulas es
+probable que ninguna asignación las satisfaga, y así se prueban también
+instancias con respuesta \emph{no}. La primera fórmula es siempre la
+insatisfacible $(x_1 \lor x_1 \lor x_1) \land (\Negado{x}_1 \lor \Negado{x}_1
+\lor \Negado{x}_1)$.
+
+\input{algoritmos/verificador}
+
+\subsection{Visualización de las instancias generadas}
+\label{subsec:visualizacion}
+
+Para revisar a mano las salidas esperadas, el script
+\texttt{herramientas/visualizar\_grafo.py} dibuja con Graphviz la instancia que
+escribe el programa. Sigue la disposición de la figura~3.3 de
+\textcite[p.~55]{garey1979computers}: los componentes de variable en la fila
+superior, como cuadrados, los triángulos de cláusula debajo, como círculos, y las
+aristas de comunicación discontinuas. Cada vértice muestra su identificador y el
+literal que representa, y los de cláusula también su cláusula de origen. Con la
+opción \texttt{-{}-cobertura} resalta un conjunto de vértices y comprueba si es
+una cobertura de tamaño $\Cota$ o menor:
+\begin{lstlisting}[language=bash]
+python3 herramientas/visualizar_grafo.py \
+    instancias/salidas/ejemplo-garey-johnson.json \
+    grafo.pdf --cobertura 0,2,4,6,9,10,11,13
+\end{lstlisting}
+
+La Figura~\ref{fig:grafo-garey-johnson} reproduce el ejemplo de Garey y Johnson
+a partir de la salida del programa. Los vértices resaltados son la cobertura que
+se obtiene de la asignación que hace verdaderas las cuatro variables, siguiendo
+la demostración ($\Rightarrow$): $u_1, \ldots, u_4$ y, en cada triángulo, los
+dos vértices distintos del primer literal verdadero ($u_1$ en $c_1$ y $u_2$ en
+$c_2$). La Figura~\ref{fig:grafo-mediano} hace lo mismo con
+\texttt{ejemplo-mediano}, con la asignación $x_1 = x_3 = x_5 = \mathrm{V}$ y
+$x_2 = x_4 = \mathrm{F}$, y muestra cómo crece el grafo con solo cinco variables
+y seis cláusulas. En ambos casos el script confirma que el conjunto resaltado es
+una cobertura de tamaño exactamente $\Cota$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{grafo-garey-johnson}
+\caption{Salida del programa para \texttt{ejemplo-garey-johnson} ($n = 4$,
+$m = 2$, $\Cota = 8$), dibujada con \texttt{visualizar\_grafo.py}. En naranja, una
+cobertura de tamaño 8.}
+\label{fig:grafo-garey-johnson}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{grafo-mediano}
+\caption{Salida del programa para \texttt{ejemplo-mediano} ($n = 5$, $m = 6$,
+$\Cota = 17$). En naranja, una cobertura de tamaño 17.}
+\label{fig:grafo-mediano}
+\end{figure}
+
+\subsection{Resultados}
+\label{subsec:resultados}
+
+\input{tablas/resultados}
+
+Las 113 pruebas pasan. La Tabla~\ref{tab:resultados} recoge el resultado del
+verificador: en las 11 instancias válidas del repositorio y en las 80 fórmulas
+aleatorias (72 satisfacibles y 8 insatisfacibles), la fórmula es satisfacible
+exactamente cuando el grafo tiene una cobertura de tamaño $\Cota$ o menor.
+Además, el tamaño de todas las instancias generadas coincide con el de la
+Tabla~\ref{tab:tamano-instancia}.
+
+Estos resultados no sustituyen a la demostración: el verificador solo puede
+explorar instancias pequeñas, y una comprobación sobre un número finito de casos
+no garantiza la corrección para todos. Su valor está en que comprueban que el
+\emph{programa} implementa la construcción demostrada en la
+Sección~\ref{sec:correccion}, y no otra parecida.

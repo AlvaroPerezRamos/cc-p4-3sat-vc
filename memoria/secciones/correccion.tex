@@ -1,0 +1,142 @@
+% ============================================================
+% Corrección y complejidad — C
+% Teorema principal con cada dirección por separado, complejidad de la
+% transformación y corolario de NP-completitud.
+% ============================================================
+\section{Corrección y complejidad de la reducción}
+\label{sec:correccion}
+Para que la transformación sea una reducción hay que comprobar que conserva la
+respuesta: la instancia de 3SAT tiene respuesta \emph{sí} si y solo si la
+instancia de \ProblemaVC{} que genera el Algoritmo~\ref{alg:reduccion} también
+la tiene.
+
+\begin{teorema}\label{teo:correccion}
+Sea $C = \{c_1, \ldots, c_m\}$ una instancia de 3SAT sobre
+$U = \{x_1, \ldots, x_n\}$, y sea $(G, \Cota)$, con $G = (V, E)$ y $\Cota = n + 2m$, la
+instancia de \ProblemaVC{} construida por el Algoritmo~\ref{alg:reduccion}.
+Entonces $C$ es satisfacible si y solo si $G$ tiene una cobertura de vértices
+de tamaño menor o igual que $\Cota$.
+\end{teorema}
+
+Ambas demostraciones se apoyan en la siguiente observación. Sea $V'$ una
+cobertura cualquiera de $G$:
+\begin{itemize}
+  \item Para cada variable $x_i$, la arista $\{x_i, \overline{x}_i\}$ obliga a
+        que $V'$ contenga al menos uno de sus dos extremos.
+  \item Para cada cláusula $c_j$, el triángulo $a_{j,1}, a_{j,2}, a_{j,3}$
+        obliga a que $V'$ contenga al menos dos de sus vértices: con uno solo,
+        la arista que une los otros dos quedaría sin cubrir.
+\end{itemize}
+Estos $n + m$ grupos de vértices son disjuntos dos a dos, así que toda cobertura
+cumple $|V'| \geq n + 2m = \Cota$. En consecuencia, una cobertura de tamaño menor
+o igual que $\Cota$ tiene exactamente tamaño $\Cota$, contiene \emph{exactamente} un
+vértice de cada par $\{x_i, \overline{x}_i\}$ y \emph{exactamente} dos vértices
+de cada triángulo.
+
+\subsection{Si la fórmula es satisfacible, existe la cobertura}
+\begin{proof}[Demostración ($\Rightarrow$)]
+Sea $t$ una asignación de verdad que satisface todas las cláusulas de $C$.
+Construimos $V'$ en dos pasos.
+\begin{enumerate}
+  \item Para cada variable $x_i$ se añade a $V'$ el vértice del literal
+        verdadero bajo $t$: $x_i$ si $t(x_i) = \mathrm{V}$ y $\overline{x}_i$ si
+        $t(x_i) = \mathrm{F}$. Esto aporta $n$ vértices.
+  \item Como $t$ satisface $c_j$, existe una posición $k_j \in \{1, 2, 3\}$ tal
+        que el literal $\ell_{j,k_j}$ es verdadero bajo $t$ (si hay varias, se
+        elige una cualquiera). Se añaden a $V'$ los dos vértices del triángulo
+        distintos de $a_{j,k_j}$. Esto aporta $2m$ vértices.
+\end{enumerate}
+Por tanto, $|V'| = n + 2m = \Cota$. Comprobamos que $V'$ cubre los tres tipos de
+aristas:
+\begin{itemize}
+  \item \textbf{Aristas de variable} $\{x_i, \overline{x}_i\}$: uno de sus dos
+        extremos se añadió en el paso~1.
+  \item \textbf{Aristas de triángulo}: de los tres vértices del triángulo solo
+        $a_{j,k_j}$ queda fuera de $V'$, y cada arista une dos vértices
+        distintos, así que al menos uno de sus extremos está en $V'$.
+  \item \textbf{Aristas de comunicación} $\{a_{j,k}, \ell_{j,k}\}$: si
+        $k \neq k_j$, el extremo $a_{j,k}$ está en $V'$. Si $k = k_j$, el
+        literal $\ell_{j,k_j}$ es verdadero bajo $t$, y su vértice de variable
+        se añadió a $V'$ en el paso~1.
+\end{itemize}
+Todas las aristas de $E$ quedan cubiertas, luego $V'$ es una cobertura de
+vértices de $G$ de tamaño $\Cota$.
+\end{proof}
+
+En el ejemplo de la Figura~\ref{fig:ejemplo-grafo}, la asignación
+$t(x_1) = t(x_2) = t(x_3) = \mathrm{V}$ da, siguiendo esta construcción, la
+cobertura formada por $x_1$, $x_2$, $x_3$ y dos vértices de cada triángulo, de
+tamaño $3 + 2 \cdot 2 = 7 = \Cota$: es la que aparece sombreada en la figura.
+
+\subsection{Si existe la cobertura, la fórmula es satisfacible}
+\begin{proof}[Demostración ($\Leftarrow$)]
+Sea $V'$ una cobertura de vértices de $G$ con $|V'| \leq \Cota$. Por la observación
+anterior, $V'$ contiene exactamente un vértice de cada par
+$\{x_i, \overline{x}_i\}$ y exactamente dos vértices de cada triángulo.
+
+Definimos la asignación $t$ a partir de los vértices de variable:
+$t(x_i) = \mathrm{V}$ si $x_i \in V'$, y $t(x_i) = \mathrm{F}$ si
+$\overline{x}_i \in V'$. Está bien definida porque $V'$ contiene exactamente uno
+de los dos. Con esta definición, el vértice de un literal está en $V'$ si y solo
+si ese literal es verdadero bajo $t$.
+
+Sea ahora $c_j$ una cláusula cualquiera. Exactamente un vértice de su
+triángulo, digamos $a_{j,k}$, no pertenece a $V'$. La arista de comunicación
+$\{a_{j,k}, \ell_{j,k}\}$ está cubierta por $V'$, y no por $a_{j,k}$, así que
+el vértice de variable $\ell_{j,k}$ pertenece a $V'$. Por tanto, el literal
+$\ell_{j,k}$ es verdadero bajo $t$ y $t$ satisface $c_j$.
+
+Como el razonamiento vale para todas las cláusulas, $t$ satisface $C$ y la
+instancia de 3SAT tiene respuesta \emph{sí}.
+\end{proof}
+
+\subsection{Complejidad de la transformación}
+\label{subsec:complejidad}
+
+Para que la transformación sea una reducción \emph{polinomial} falta comprobar
+que la instancia generada tiene tamaño polinómico y que se construye en tiempo
+polinómico respecto al tamaño de la fórmula.
+
+\paragraph{Tamaño de la instancia.} La Tabla~\ref{tab:tamano-instancia} cuenta
+cada elemento de $(G, \Cota)$ a partir de la construcción de la
+Sección~\ref{sec:reduccion}. Tanto el número de vértices como el de aristas son
+lineales en $n + m$, y la cota es un entero que se escribe con
+$O(\log(n + m))$ cifras.
+
+\input{tablas/tamano_instancia}
+
+\paragraph{Tiempo de construcción.} El Algoritmo~\ref{alg:reduccion} ejecuta
+$n$ iteraciones en el bucle de variables, $m$ en el de cláusulas y $3m$ en el
+de comunicación, y cada una añade un número constante de vértices y aristas.
+El único paso que no es inmediato es localizar, en el tercer bucle, el vértice
+de variable del literal $\ell_{j,k}$. Con la numeración de la
+Sección~\ref{subsec:algoritmo}, el literal $x_i$ ocupa el vértice $2i$ y
+$\Negado{x}_i$ el $2i + 1$, así que se calcula en tiempo $O(1)$. El coste
+total es
+\[
+  T(n, m) = O(n) + O(m) + O(3m) + O(1) = O(n + m).
+\]
+La implementación lo confirma: \texttt{Reductor3SATaVC::Reducir} recorre una
+vez las variables y dos veces las cláusulas, y reserva de antemano espacio para
+los $2n + 3m$ vértices y las $n + 6m$ aristas. Como el tamaño de la fórmula es
+al menos proporcional a $n + m$ (cada cláusula tiene tres literales y cada
+variable se declara una vez), la transformación es lineal en el tamaño de la
+entrada y, en particular, polinómica.
+
+\subsection{\ProblemaVC{} es NP-completo}
+
+\begin{corolario}
+\label{cor:vc-npc}
+\ProblemaVC{} es NP-completo.
+\end{corolario}
+\begin{proof}
+Por el Lema~\ref{lem:vc-np}, \ProblemaVC{} $\in$ NP. Por el
+Teorema~\ref{teo:correccion} y la Sección~\ref{subsec:complejidad}, la
+construcción de la Sección~\ref{sec:reduccion} es una transformación calculable
+en tiempo polinómico que conserva la respuesta, es decir,
+$\ProblemaSAT \Reduce \ProblemaVC$. Como \ProblemaSAT{} es NP-completo
+\parencite{garey1979computers}, todo problema $L \in \mathrm{NP}$ cumple
+$L \Reduce \ProblemaSAT$, y por la transitividad de las reducciones
+polinomiales, $L \Reduce \ProblemaVC$. Por tanto, \ProblemaVC{} es NP-difícil
+y, al pertenecer a NP, NP-completo.
+\end{proof}

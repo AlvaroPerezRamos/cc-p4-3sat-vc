@@ -73,6 +73,7 @@ Testing/
 *.dot
 # Excepción: las figuras de la memoria sí se versionan
 !memoria/figuras/**
+!memoria/imagenes/**
 
 # Python
 __pycache__/
@@ -93,6 +94,7 @@ __pycache__/
 *.run.xml
 *.synctex.gz
 *.toc
+memoria/main.pdf
 
 # Editores
 .vscode/
