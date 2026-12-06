@@ -5,78 +5,77 @@ Las pruebas se ejecutan con CTest y las lanza también GitHub Actions en cada PR
 
 ```bash
 rm -rf build && cmake -S . -B build && cmake --build build
-ctest --test-dir build --output-on-failure          # todas
-ctest --test-dir build -R humo_                      # solo las que contienen "humo_"
+ctest --test-dir build --output-on-failure      # todas
+ctest --test-dir build -L errores               # solo un grupo (ver etiquetas abajo)
+ctest --test-dir build -R LectorFormula         # solo las que contienen "LectorFormula"
 ```
 
-## 1. Pruebas del programa completo (ya hay 10)
+## Organización
 
-Están en `tests/CMakeLists.txt`. Ejecutan `reduccion` y comprueban lo que muestra.
-Para añadir una:
+`tests/CMakeLists.txt` es el fichero **maestro**: no define pruebas, prepara las rutas comunes e incluye cada grupo
+desde su propio fichero. Así cada uno toca solo el fichero de su grupo.
 
-1. Crear la instancia en `instancias/entradas/`. Nombres:
-   - `error-<regla>.json` para entradas que deben rechazarse (ej. `error-clave-repetida.json`).
-   - `limite-<caso>.json` para casos válidos pero poco habituales (ej. `limite-literales-repetidos.json`).
-   - Se puede añadir un campo `"descripcion"` explicando qué prueba: el programa lo ignora.
-2. Registrarla en `tests/CMakeLists.txt`:
-   ```cmake
-   add_test(NAME error_clave_repetida
-            COMMAND reduccion "${DIRECTORIO_ENTRADAS}/error-clave-repetida.json"
-                              "${CMAKE_CURRENT_BINARY_DIR}/salida_error_clave_repetida.json")
-   set_tests_properties(error_clave_repetida PROPERTIES
-                        PASS_REGULAR_EXPRESSION "Clave repetida")
+| Fichero | Etiqueta | Qué prueba |
+|---|---|---|
+| `programa/funciones.cmake` | - | Funciones para registrar pruebas (no define ninguna) |
+| `programa/humo.cmake` | `humo` | Argumentos y ayuda |
+| `programa/ficheros.cmake` | `ficheros` | Entrada inexistente o carpeta, mismo fichero, salida imposible, aviso de sobrescritura |
+| `programa/validas.cmake` | `validas` | Entradas válidas: la salida es igual a la esperada (**automático**) |
+| `programa/errores.cmake` | `errores` | Entradas inválidas: el mensaje de error es el esperado |
+| `programa/equivalencia.cmake` | `equivalencia` | Satisfacible ⇔ cobertura de tamaño ≤ B, por fuerza bruta |
+| `unitarias/test_*.cc` | `unitarias` | Cada clase por separado con GoogleTest (**automático**) |
+
+Las salidas que generan las pruebas van a `build/tests/salidas/`, nunca a `instancias/`.
+
+## 1. Añadir una entrada válida
+
+1. Crear `instancias/entradas/ejemplo-<nombre>.json` o `limite-<nombre>.json`.
+   Se puede añadir un campo `"descripcion"` explicando qué prueba: el programa lo ignora.
+2. Generar su salida esperada con el **mismo nombre** en `instancias/salidas/` y **revisarla a mano**
+   (número de vértices 2n + 3m, aristas n + 6m, B = n + 2m, y que cada arista de comunicación une literales iguales):
+   ```bash
+   ./build/reduccion instancias/entradas/limite-x.json instancias/salidas/limite-x.json
    ```
-3. Si es una entrada **válida**, guardar también su salida esperada en `instancias/salidas/` **con el mismo nombre**,
-   generada con el programa y **revisada a mano** (no fiarse de la salida sin mirarla), y compararla como hace
-   `salida_igual_a_esperada`.
+3. Volver a configurar (`cmake -S . -B build`). **No hay que tocar ningún `.cmake`**: `validas.cmake` registra una prueba
+   por cada fichero de `instancias/salidas/`, y `equivalencia.cmake` la incluye en `equivalencia_instancias`.
 
-**Reglas:**
+Si falta la entrada o la salida esperada, CMake se detiene al configurar y dice cuál falta.
+
+## 2. Añadir una entrada inválida
+
+1. Crear `instancias/entradas/error-<regla>.json`.
+2. Registrarla en `programa/errores.cmake`, en el bloque de la regla que incumple, con el mensaje esperado:
+   ```cmake
+   registrar_test_error(error-clave-repetida "Clave repetida")
+   ```
+   Si se crea el `.json` y se olvida este paso, CMake se detiene al configurar.
+
+## 3. Añadir una prueba unitaria
+
+Crear `tests/unitarias/test_<clase>.cc` con pruebas `TEST(<Clase>, <QueComprueba>)`. Se compila y registra solo.
+Cada `TEST` aparece en CTest por separado como `<Clase>.<QueComprueba>`.
+Las rutas `DIRECTORIO_ENTRADAS` y `DIRECTORIO_SALIDAS_PRUEBAS` están definidas para las pruebas que usan ficheros.
+
+## Reglas
+
 - Las pruebas de error comprueban **el mensaje** con `PASS_REGULAR_EXPRESSION`, nunca solo con `WILL_FAIL`:
   una violación de segmento también "falla" y la prueba pasaría sin detectarlo.
-- Cada salida se escribe en `${CMAKE_CURRENT_BINARY_DIR}` con un nombre propio, nunca en `instancias/`.
+- En las unitarias se comprueba **el tipo de excepción** (`EXPECT_THROW(..., ErrorClausula)`), no solo que lance algo.
 - Si una prueba depende de otra, se encadenan con `FIXTURES_SETUP` / `FIXTURES_REQUIRED`
-  (ver `salida_igual_a_esperada`). No se puede suponer un orden de ejecución.
+  (ver `registrar_test_valida`). No se puede suponer un orden de ejecución.
 
-## 2. Pruebas unitarias (pendiente: decidir el framework)
+## Equivalencia y el script de Python
 
-Permiten probar cada clase por separado y llegar a errores que el programa completo no alcanza.
-La librería `reduccion_lib` contiene todo el código salvo `main.cc`, así que una prueba solo tiene que enlazar con ella.
-Hay dos métodos pensados para esto, que no necesitan ficheros:
+`herramientas/comprobar_equivalencia.py` **no crea ficheros en `instancias/`**. Hace dos cosas:
 
-- `LectorFormula::LeerCadena(texto_json)`: lee una fórmula desde una cadena.
-- `EscritorInstancia::ATexto(instancia)`: devuelve el JSON de salida como cadena.
+- Sin opciones: genera fórmulas aleatorias pequeñas (semilla fija) en una carpeta temporal y comprueba la equivalencia.
+- Con `--instancias`: comprueba los ficheros que se le pasan y muestra una tabla (n, m, |V|, |E|, B, resultado).
+  Es la tabla que usa la memoria en el capítulo de pruebas:
+  ```bash
+  python3 herramientas/comprobar_equivalencia.py build/reduccion --instancias instancias/entradas/{ejemplo,limite}-*.json
+  ```
 
-Recomendación: **GoogleTest** (se descargaría con `FetchContent`, igual que nlohmann/json).
-Antes de empezar, decidid el framework y avisad a coordinación para integrarlo en CMake.
-
-## 3. Qué falta por cubrir
-
-Comprobad en cada caso **el tipo de excepción** (en unitarias) o **el mensaje** (en las del programa completo).
-
-**Validación de la entrada** (`docs/formato.md`, apartado 1)
-- [ ] JSON mal formado y raíz que no es un objeto → `ErrorJsonMalFormado`
-- [ ] Clave repetida → `ErrorJsonMalFormado`
-- [ ] Falta cada campo obligatorio / tipo incorrecto / `problema` distinto de `"3SAT"` → `ErrorCampo`
-- [ ] Nombre de variable vacío, con `-` inicial, con espacios (también tabulador) o repetido → `ErrorVariable`
-- [ ] Sin cláusulas, cláusula con 2 o 4 literales, literal vacío o `"-"`, variable no declarada → `ErrorClausula`
-
-**Casos aceptados** (deben funcionar y dar la salida correcta)
-- [ ] Literales repetidos: `["x1", "x1", "x2"]`
-- [ ] Literales complementarios: `["x1", "-x1", "x2"]`
-- [ ] Variable declarada que no aparece en ninguna cláusula
-- [ ] Campos extra en el JSON (se ignoran)
-
-**Ficheros** (`docs/formato.md`, apartado 2)
-- [ ] Entrada sin permiso de lectura (`chmod 000`; no funciona ejecutando como root)
-- [ ] Salida en una carpeta que no existe → error y **no** se crea ningún fichero
-
-**Reducción**
-- [ ] Para varias fórmulas: 2n + 3m vértices, n + 6m aristas y B = n + 2m
-- [ ] `InstanciaVC` rechaza aristas fuera de rango, bucles, índices no consecutivos y cota fuera de [1, |V|] → `ErrorInstancia` (solo con unitarias)
-- [ ] **Equivalencia**: sobre fórmulas aleatorias pequeñas, la fórmula es satisfacible ⇔ el grafo tiene una cobertura de tamaño ≤ B.
-      Coordinación tiene un script de fuerza bruta que lo comprueba y sirve de punto de partida.
-
-## 4. Cobertura
+## Cobertura
 
 ```bash
 cmake -S . -B build -DCOBERTURA=ON && cmake --build build
@@ -86,4 +85,7 @@ cmake --build build --target cobertura      # pip install gcovr
 
 El informe queda en `build/cobertura/index.html` y marca en rojo las líneas que ninguna prueba ejecuta.
 En el CI aparece en el resumen de cada ejecución y se puede descargar desde *Artifacts*.
-**Objetivo: que cada línea en rojo esté justificada o tenga su prueba.**
+
+Las líneas que siguen sin cubrir están justificadas: fallos al leer o escribir a mitad de fichero (disco lleno,
+permisos) y las ramas de `main.cc` para `ErrorInstancia` y excepciones inesperadas, que solo se alcanzan si hay un
+error en el propio programa.

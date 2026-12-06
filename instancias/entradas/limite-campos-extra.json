@@ -1,0 +1,9 @@
+{
+  "problema": "3SAT",
+  "descripcion": "Caso límite válido: campos extra que deben ignorarse.",
+  "autor": "Grupo 3",
+  "version": 1,
+  "etiquetas": ["prueba", "extra"],
+  "variables": ["x1", "x2"],
+  "clausulas": [["x1", "-x2", "x2"]]
+}
