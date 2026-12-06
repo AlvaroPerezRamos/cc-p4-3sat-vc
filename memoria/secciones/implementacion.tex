@@ -1,0 +1,277 @@
+% ============================================================
+% Implementación — D (formato y E/S) y E (transformación)
+% Guía:
+%   - D: formato de entrada y salida, validación y casos límite.
+%     Los ejemplos JSON están en listados/: se editan allí y la
+%     memoria los incluye tal cual (mismo fichero que en el repositorio).
+%   - E: estructura del código, decisiones (numeración de vértices,
+%     trazabilidad) y correspondencia con el Algoritmo \ref{alg:reduccion}.
+% ============================================================
+\section{Implementación}
+\label{sec:implementacion}
+
+\subsection{Lenguaje y estructura del proyecto}
+\label{subsec:estructura}
+
+El programa está escrito en C++17 y se compila con CMake. La única
+dependencia externa es la biblioteca nlohmann/json, que CMake descarga
+automáticamente al configurar el proyecto (mediante \texttt{FetchContent}) en
+una versión fijada, de modo que todos los integrantes compilan con la misma
+sin instalar nada. El código sigue la guía de estilo de Google para C++.
+
+El programa se organiza en tres fases independientes, cada una a cargo de un
+módulo, y un programa principal que solo las coordina:
+
+\begin{enumerate}
+  \item \textbf{Lectura} (\texttt{LectorFormula}): lee el fichero JSON de
+        entrada, lo valida según las reglas de la
+        Sección~\ref{subsec:validacion} y construye un objeto
+        \texttt{Formula3SAT}.
+  \item \textbf{Reducción} (\texttt{Reductor3SATaVC}): transforma la
+        \texttt{Formula3SAT} en una \texttt{InstanciaVC} aplicando el
+        Algoritmo~\ref{alg:reduccion}.
+  \item \textbf{Escritura} (\texttt{EscritorInstancia}): convierte la
+        \texttt{InstanciaVC} en el fichero JSON de salida.
+\end{enumerate}
+
+Separar las fases permite desarrollar y probar cada una por separado: lo
+único que comparten son las clases del modelo de datos. La
+Tabla~\ref{tab:ficheros} resume la organización de los ficheros fuente.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Organización de los ficheros fuente.}
+  \label{tab:ficheros}
+  \begin{tabularx}{\linewidth}{l Y}
+    \toprule
+    \textbf{Fichero} & \textbf{Contenido} \\
+    \midrule
+    \texttt{errores.h} & Jerarquía de excepciones del programa \\
+    \texttt{formula\_3sat.h/.cc} & \texttt{Literal}, \texttt{Clausula} y
+      \texttt{Formula3SAT} \\
+    \texttt{lector\_formula.h/.cc} & Lectura y validación de la entrada \\
+    \texttt{instancia\_vc.h/.cc} & Representación del grafo y de la cota \\
+    \texttt{reductor\_3sat\_a\_vc.h/.cc} & Algoritmo de transformación \\
+    \texttt{escritor\_instancia.h/.cc} & Escritura de la salida \\
+    \texttt{uso.h/.cc} & Argumentos de la línea de comandos, uso y ayuda \\
+    \texttt{main.cc} & Coordinación de las fases y gestión de errores \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Internamente, cada variable se identifica por su índice en la lista de
+variables, empezando en 0, y cada literal se representa mediante el índice
+de su variable y un indicador de negación. Los nombres de las variables solo
+se utilizan al leer la entrada y al escribir la salida.
+
+\subsection{Formato de entrada}
+\label{subsec:formato-entrada}
+
+La instancia de \ProblemaSAT{} se describe mediante un objeto JSON con tres
+campos obligatorios:
+
+\begin{itemize}
+  \item \texttt{problema}: cadena que identifica el problema; siempre vale
+        \texttt{"3SAT"}. Permite rechazar un fichero de otro tipo, por ejemplo
+        una salida del propio programa utilizada por error como entrada.
+  \item \texttt{variables}: lista con los nombres de las variables. Su longitud
+        determina $n$, el número de variables.
+  \item \texttt{clausulas}: lista de cláusulas, cada una formada por una lista
+        de literales. Su longitud determina $m$, el número de cláusulas.
+\end{itemize}
+
+Un literal positivo se escribe con el nombre de la variable (\texttt{"x2"}) y
+un literal negado, con el nombre precedido de un guion (\texttt{"-x2"}
+representa $\Negado{x}_2$). Se ha elegido el guion en lugar de un símbolo de
+negación para evitar los problemas de codificación de los caracteres Unicode
+en C++. Cualquier otro campo del objeto se ignora, lo que permite añadir
+metadatos como la descripción de la instancia. El
+Listado~\ref{lst:entrada} muestra la codificación de la fórmula del
+Ejemplo~\ref{ej:3sat},
+$(x_1 \lor \Negado{x}_2 \lor x_3) \land (\Negado{x}_1 \lor x_2 \lor x_3)$, con
+$n = 3$ y $m = 2$.
+
+\lstinputlisting[language=json, caption={Instancia de \ProblemaSAT{} de entrada.}, label={lst:entrada}]{listados/entrada.json}
+
+\subsection{Formato de salida}
+\label{subsec:formato-salida}
+
+La instancia de \ProblemaVC{} resultante se escribe también como un objeto
+JSON, con los campos siguientes:
+
+\begin{itemize}
+  \item \texttt{problema}: siempre vale \texttt{"VERTEX\_COVER"}.
+  \item \texttt{B}: cota del tamaño de la cobertura, $\Cota = n + 2m$.
+  \item \texttt{vertices}: lista de los $2n + 3m$ vértices del grafo,
+        ordenados por su identificador.
+  \item \texttt{aristas}: lista de las $n + 6m$ aristas, cada una representada
+        por el par de identificadores de los vértices que une.
+\end{itemize}
+
+Además de su identificador (\texttt{id}), cada vértice indica su origen en la
+fórmula: el campo \texttt{tipo} distingue los vértices de variable de los de
+cláusula, \texttt{literal} indica el literal que representa (con el mismo
+formato que la entrada) y, solo en los vértices de cláusula,
+\texttt{clausula} indica el índice de la cláusula de la que procede. Esta
+trazabilidad no es necesaria para que la instancia sea válida, pero permite
+comprobar la construcción a mano y relacionar cada vértice con la
+demostración de corrección.
+
+Se incluye la lista explícita de vértices, y no solo la de aristas, para que
+la salida sea una instancia completa de \ProblemaVC{}: una lista de aristas no
+puede representar vértices aislados. El Listado~\ref{lst:salida} muestra la
+salida correspondiente al Listado~\ref{lst:entrada}: 12 vértices, 15 aristas y
+$\Cota = 7$.
+
+\lstinputlisting[language=json, caption={Instancia de \ProblemaVC{} de salida.}, label={lst:salida}]{listados/salida.json}
+
+\subsection{Validación y casos límite}
+\label{subsec:validacion}
+
+Antes de aplicar la reducción, el programa comprueba que la entrada es una
+instancia correcta de \ProblemaSAT{}. Cada regla incumplida produce una
+excepción con un mensaje que indica dónde está el fallo; todas derivan de una
+clase base común \texttt{Error}, lo que permite capturarlas en un único punto
+del programa. La Tabla~\ref{tab:validacion} recoge las reglas y la excepción
+que produce cada una.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Reglas de validación de la entrada.}
+  \label{tab:validacion}
+  \begin{tabularx}{\linewidth}{Y l}
+    \toprule
+    \textbf{La entrada se rechaza si\ldots} & \textbf{Excepción} \\
+    \midrule
+    No es un JSON bien formado o su raíz no es un objeto
+      & \texttt{ErrorJsonMalFormado} \\
+    Algún objeto contiene una clave repetida
+      & \texttt{ErrorJsonMalFormado} \\
+    Falta un campo obligatorio, tiene un tipo incorrecto o
+    \texttt{problema} no vale \texttt{"3SAT"}
+      & \texttt{ErrorCampo} \\
+    Un nombre de variable está vacío, está repetido, empieza por
+    \texttt{-} o contiene espacios en blanco
+      & \texttt{ErrorVariable} \\
+    No hay cláusulas, alguna no tiene exactamente 3 literales o un literal
+    usa una variable no declarada
+      & \texttt{ErrorClausula} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Algunas situaciones son poco habituales pero se \emph{aceptan}, porque la
+construcción sigue siendo correcta:
+
+\begin{itemize}
+  \item \textbf{Literales repetidos} en una cláusula, como
+        $(x_1 \lor x_1 \lor x_2)$: dos vértices del triángulo se conectan al
+        mismo vértice de variable. Si $x_1$ es verdadera, ese vértice de
+        variable pertenece a la cobertura y cualquiera de los dos vértices del
+        triángulo asociados a $x_1$ puede quedar fuera, de modo que la
+        equivalencia se mantiene.
+  \item \textbf{Literales complementarios} en una cláusula, como
+        $(x_1 \lor \Negado{x}_1 \lor x_2)$: la cláusula se satisface con
+        cualquier asignación y, de forma análoga, uno de los vértices $x_1$ o
+        $\Negado{x}_1$ está siempre en la cobertura, por lo que el vértice del
+        triángulo conectado a él puede quedar fuera.
+  \item \textbf{Variables declaradas que no aparecen en ninguna cláusula}: se
+        genera igualmente su componente de variable. Su arista obliga a
+        incluir uno de sus dos vértices en la cobertura, lo que queda
+        compensado porque $n$, y por tanto $\Cota$, también la cuentan.
+\end{itemize}
+
+El primer caso merece una aclaración. En la Definición~\ref{def:3sat} las
+cláusulas son \emph{conjuntos} de literales, por lo que
+$\{x_1, x_1, x_2\} = \{x_1, x_2\}$ tiene solo dos elementos y, en sentido
+estricto, no forma parte de una instancia de \ProblemaSAT{}. El programa
+representa cada cláusula como una \emph{lista} de tres literales y admite
+este caso porque, como se acaba de argumentar, la construcción sigue siendo
+correcta; se trata, por tanto, de una generalización de la entrada que no
+afecta a la validez de la reducción.
+
+Por otra parte, la exigencia de al menos una cláusula garantiza que $n \geq 1$
+y $m \geq 1$, de modo que $\Cota \geq 3$ es siempre un entero positivo, como
+exige la Definición~\ref{def:vc}.
+
+En cuanto a los ficheros, el programa termina con un error si la ruta de
+entrada no existe, no se puede leer o no es un fichero regular (por ejemplo,
+una carpeta); si la entrada y la salida corresponden al mismo fichero, aunque
+sus rutas estén escritas de forma distinta, para no sobrescribir la entrada;
+o si no se puede escribir la salida. Ante cualquier error se muestra el motivo
+por la salida de error, el programa termina con código~1 y no se crea el
+fichero de salida. Si el fichero de salida ya existe, se sobrescribe y se
+muestra un aviso, sin que cambie el código de salida.
+
+\subsection{Algoritmo de transformación}
+\label{subsec:algoritmo}
+
+La clase \texttt{Reductor3SATaVC} implementa el Algoritmo~\ref{alg:reduccion}.
+Cada vértice se identifica con un entero, y la numeración se ha elegido para
+que el identificador de cualquier vértice se calcule directamente a partir de
+la variable o la cláusula de la que procede, sin necesidad de buscarlo. Con
+los índices de variables y cláusulas empezando en 0:
+
+\begin{itemize}
+  \item El literal positivo de la variable $i$ corresponde al vértice $2i$ y
+        el negado, al vértice $2i + 1$. Los $2n$ primeros identificadores son,
+        por tanto, los de las componentes de variable.
+  \item El literal que ocupa la posición $k \in \{0, 1, 2\}$ de la cláusula
+        $j$ corresponde al vértice $2n + 3j + k$.
+\end{itemize}
+
+Las aristas se generan en el mismo orden que en el algoritmo, que es también
+el orden en que aparecen en el fichero de salida:
+
+\begin{enumerate}
+  \item \textbf{Aristas de variable} (bucle de la
+        línea~\ref{lin:variables}): la arista $\{2i, 2i + 1\}$ para cada
+        variable $i$; $n$ aristas en total.
+  \item \textbf{Aristas de triángulo} (bucle de la
+        línea~\ref{lin:clausulas}): para cada cláusula $j$, con
+        $a = 2n + 3j$, las aristas $\{a, a+1\}$, $\{a, a+2\}$ y
+        $\{a+1, a+2\}$; $3m$ aristas en total.
+  \item \textbf{Aristas de comunicación} (bucle de la
+        línea~\ref{lin:comunicacion}): cada vértice de cláusula se une al
+        vértice de variable de su mismo literal, cuyo identificador es $2i$ si
+        el literal es $x_i$ y $2i + 1$ si es $\Negado{x}_i$; $3m$ aristas en
+        total.
+\end{enumerate}
+
+Finalmente, la cota se calcula como $\Cota = n + 2m$
+(línea~\ref{lin:cota}). Mantener un orden fijo de vértices y aristas hace que
+la salida sea determinista: una misma entrada produce siempre exactamente el
+mismo fichero, lo que permite comparar la salida del programa con una salida
+esperada en las pruebas.
+
+En cuanto al coste, la lectura construye un índice de las variables por su
+nombre en una tabla \emph{hash}, de modo que traducir cada literal a su índice
+cuesta $O(1)$ en promedio. A partir de ahí, cada uno de los $2n + 3m$ vértices
+y de las $n + 6m$ aristas se genera en tiempo $O(1)$, ya que su identificador
+se calcula con las fórmulas anteriores. El coste total de la transformación es,
+por tanto, $O(n + m)$, lineal en el tamaño de la fórmula.
+
+\subsection{Uso del programa}
+\label{subsec:uso}
+
+El programa se compila con CMake desde la raíz del repositorio. La primera
+configuración requiere conexión a internet, ya que descarga la biblioteca
+nlohmann/json:
+
+\begin{lstlisting}[language=bash]
+cmake -S . -B build
+cmake --build build
+\end{lstlisting}
+
+Recibe dos argumentos: el fichero JSON con la instancia de \ProblemaSAT{} y el
+fichero en el que se escribe la instancia de \ProblemaVC{}. La opción
+\texttt{-h} o \texttt{-{}-help} muestra la ayuda:
+
+\begin{lstlisting}[language=bash]
+./build/reduccion entrada.json salida.json
+./build/reduccion --help
+\end{lstlisting}
+
+El programa termina con código~0 si la reducción se completa correctamente y
+con código~1 ante cualquier error, tal como se describe en la
+Sección~\ref{subsec:validacion}.

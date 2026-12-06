@@ -1,0 +1,34 @@
+% Resultados de la batería de pruebas — F
+% Generada con:
+%   python3 herramientas/comprobar_equivalencia.py build/reduccion \
+%           --instancias instancias/entradas/{ejemplo,limite}-*.json
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{Y c c c c c c c c}
+\toprule
+\textbf{Instancia} & $n$ & $m$ & $|V|$ & $|E|$ & $\Cota$ &
+\textbf{Satisf.} & \textbf{VC $\leq \Cota$} & \textbf{Equiv.} \\
+\midrule
+\texttt{ejemplo-correcto}                 & 3 & 2 & 12 & 15 &  7 & sí & sí & \checkmark \\
+\texttt{ejemplo-garey-johnson}            & 4 & 2 & 14 & 16 &  8 & sí & sí & \checkmark \\
+\texttt{ejemplo-mediano}                  & 5 & 6 & 28 & 41 & 17 & sí & sí & \checkmark \\
+\texttt{ejemplo-insatisfacible}           & 3 & 8 & 30 & 51 & 19 & no & no & \checkmark \\
+\midrule
+\texttt{limite-una-variable}              & 1 & 1 &  5 &  7 &  3 & sí & sí & \checkmark \\
+\texttt{limite-literales-repetidos}       & 2 & 1 &  7 &  8 &  4 & sí & sí & \checkmark \\
+\texttt{limite-literales-complementarios} & 2 & 1 &  7 &  8 &  4 & sí & sí & \checkmark \\
+\texttt{limite-variable-sin-usar}         & 3 & 1 &  9 &  9 &  5 & sí & sí & \checkmark \\
+\texttt{limite-clausulas-repetidas}       & 3 & 2 & 12 & 15 &  7 & sí & sí & \checkmark \\
+\texttt{limite-nombres-libres}            & 4 & 2 & 14 & 16 &  8 & sí & sí & \checkmark \\
+\texttt{limite-campos-extra}              & 2 & 1 &  7 &  8 &  4 & sí & sí & \checkmark \\
+\midrule
+80 fórmulas aleatorias ($n \leq 2$, $2 \leq m \leq 6$) & \multicolumn{5}{c}{---} &
+\multicolumn{2}{c}{72 sí / 8 no} & \checkmark \\
+\bottomrule
+\end{tabularx}
+\caption{Resultados del verificador sobre las instancias válidas del repositorio
+y sobre las fórmulas aleatorias. En todas, $|V| = 2n + 3m$, $|E| = n + 6m$ y
+$\Cota = n + 2m$.}
+\label{tab:resultados}
+\end{table}

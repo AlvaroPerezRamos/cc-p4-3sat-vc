@@ -1,0 +1,183 @@
+% ============================================================
+% Problemas involucrados — A
+% Guía:
+%   - Formato Garey y Johnson para cada problema: INSTANCIA y PREGUNTA.
+%   - Definir con precisión literal, cláusula, fórmula en FNC y
+%     asignación de verdad; y grafo, cobertura de vértices y la cota.
+%   - Probar VC ∈ NP: qué certificado se usa y por qué se verifica en
+%     tiempo polinomial (dar el coste).
+%   - Usar las macros de main.tex: \ProblemaSAT, \ProblemaVC, \Negado{x},
+%     \Cota.
+% ============================================================
+\section{Problemas involucrados}
+\label{sec:problemas}
+
+Los dos problemas se enuncian como \emph{problemas de decisión}, siguiendo el
+formato de \textcite{garey1979computers}: una \emph{instancia} describe los
+datos del problema y una \emph{pregunta} admite como respuesta \emph{sí} o
+\emph{no}. Este es el formato en el que tiene sentido hablar de las clases P
+y NP y de reducciones polinomiales entre problemas.
+
+\subsection{El problema \ProblemaSAT}
+
+Sea $U = \{x_1, \dots, x_n\}$ un conjunto finito de variables booleanas. Una
+\emph{asignación de verdad} para $U$ es una función $t \colon U \to
+\{\mathrm{V}, \mathrm{F}\}$. Para cada variable $x_i \in U$ se definen dos
+\emph{literales}: $x_i$, que es verdadero bajo $t$ si y solo si
+$t(x_i) = \mathrm{V}$, y su negación $\Negado{x}_i$, que es verdadero bajo $t$
+si y solo si $t(x_i) = \mathrm{F}$.
+
+Una \emph{cláusula} sobre $U$ es un conjunto de literales sobre $U$, que
+representa la disyunción de todos ellos: una asignación $t$ \emph{satisface}
+una cláusula si al menos uno de sus literales es verdadero bajo $t$. Una
+colección de cláusulas $C = \{c_1, \dots, c_m\}$ representa la conjunción de
+todas ellas, es decir, una fórmula en forma normal conjuntiva (FNC); $C$ es
+\emph{satisfacible} si existe una asignación de verdad que satisface
+simultáneamente todas sus cláusulas \parencite{garey1979computers}.
+
+\ProblemaSAT{} es la restricción del problema de satisfacibilidad (SAT) a
+fórmulas en las que todas las cláusulas tienen exactamente tres literales.
+
+\begin{definicion}[\ProblemaSAT]
+\label{def:3sat}
+\textbf{Instancia:} una colección $C = \{c_1, \dots, c_m\}$ de cláusulas sobre
+un conjunto finito $U$ de variables, tal que $|c_j| = 3$ para
+$1 \leq j \leq m$.
+
+\textbf{Pregunta:} ¿existe una asignación de verdad para $U$ que satisfaga
+todas las cláusulas de $C$?
+\end{definicion}
+
+\begin{ejemplo}
+\label{ej:3sat}
+Con $U = \{x_1, x_2, x_3\}$, la colección
+$C = \{\{x_1, \Negado{x}_2, x_3\}, \{\Negado{x}_1, x_2, x_3\}\}$ representa la
+fórmula
+$(x_1 \lor \Negado{x}_2 \lor x_3) \land (\Negado{x}_1 \lor x_2 \lor x_3)$.
+La asignación $t(x_1) = t(x_2) = t(x_3) = \mathrm{V}$ la satisface, porque el
+literal $x_3$ es verdadero en ambas cláusulas; por tanto, la respuesta a la
+pregunta para esta instancia es \emph{sí}.
+\end{ejemplo}
+
+\ProblemaSAT{} es NP-completo: \textcite{cook1971complexity} demostró que lo
+es SAT, y \textcite{garey1979computers} lo reducen a \ProblemaSAT{}
+sustituyendo cada cláusula por un conjunto equivalente de cláusulas de tres
+literales. Por eso \ProblemaSAT{} es un buen punto de partida para demostrar la
+NP-completitud de otros problemas: su estructura uniforme simplifica las
+construcciones.
+
+\begin{lema}
+\label{lem:3sat-np}
+\ProblemaSAT{} $\in \mathrm{NP}$.
+\end{lema}
+
+\begin{proof}
+Como certificado se utiliza una asignación de verdad para las $n$ variables
+de la instancia. Esta asignación puede representarse mediante una secuencia
+de $n$ valores booleanos, por lo que su tamaño es polinómico respecto al de
+la entrada.
+
+Para verificar el certificado se comprueba que todas las cláusulas quedan
+satisfechas. Primero se obtiene el valor asignado a cada variable y, a
+continuación, se recorren las $m$ cláusulas evaluando sus tres literales.
+Cada evaluación requiere un número constante de operaciones, ya que todas
+las cláusulas contienen exactamente tres literales. Por tanto, el coste de
+la verificación es $O(n+m)$, que es polinómico en el tamaño de la instancia.
+
+Si la fórmula es satisfacible, existe una asignación que supera esta
+comprobación; si no lo es, ninguna asignación puede hacerlo. En consecuencia,
+\ProblemaSAT{} pertenece a NP.
+\end{proof}
+
+\subsection{El problema \ProblemaVC}
+
+Un \emph{grafo} no dirigido $G = (V, E)$ está formado por un conjunto finito
+de vértices $V$ y un conjunto $E$ de aristas, cada una de las cuales es un par
+no ordenado $\{u, v\}$ de vértices distintos de $V$. Una \emph{cobertura de
+vértices} de $G$ es un subconjunto $V' \subseteq V$ tal que toda arista tiene
+al menos uno de sus extremos en $V'$: para cada $\{u, v\} \in E$, se cumple
+$u \in V'$ o $v \in V'$.
+
+\begin{definicion}[\ProblemaVC]
+\label{def:vc}
+\textbf{Instancia:} un grafo $G = (V, E)$ y un entero positivo
+$\Cota \leq |V|$.
+
+\textbf{Pregunta:} ¿existe una cobertura de vértices de tamaño $\Cota$ o
+menor, es decir, un subconjunto $V' \subseteq V$ con $|V'| \leq \Cota$ tal que,
+para cada arista $\{u, v\} \in E$, al menos uno de $u$ y $v$ pertenece a $V'$?
+\end{definicion}
+
+\textcite{garey1979computers} denotan la cota por $K$; en este trabajo
+se usa $\Cota$, siguiendo la notación de la asignatura, que es también la del
+programa y la de sus ficheros JSON.
+
+Conviene distinguir este problema de su versión de \emph{optimización}, que
+busca una cobertura de tamaño \emph{mínimo}. La versión de decisión no exige
+que la cobertura sea mínima, sino solo que exista una de tamaño acotado por
+$\Cota$; es esta versión la que es NP-completa, mientras que la de
+optimización es NP-difícil. Tampoco debe confundirse una cobertura
+\emph{mínima} con una \emph{minimal}, a la que no se le puede quitar ningún
+vértice sin que deje de ser cobertura: toda cobertura mínima es minimal, pero
+el recíproco no es cierto.
+
+\begin{ejemplo}
+\label{ej:vc}
+Sea $G = (V, E)$ con $V = \{1, 2, 3, 4\}$ y
+$E = \{\{1,2\}, \{2,3\}, \{2,4\}, \{3,4\}\}$. Los conjuntos $\{2, 3\}$ y
+$\{2, 4\}$ son coberturas de tamaño 2, y ningún vértice aislado cubre todas
+las aristas (por ejemplo, $\{2\}$ no cubre $\{3, 4\}$). Por tanto, la respuesta
+es \emph{sí} para $\Cota = 2$ y \emph{no} para $\Cota = 1$. El conjunto
+$\{1, 3, 4\}$ es una cobertura minimal, ya que al eliminar cualquiera de sus
+vértices queda una arista sin cubrir, pero no es mínima.
+\end{ejemplo}
+
+\paragraph{Relación con los conjuntos independientes.}
+
+Un concepto relacionado con la cobertura de vértices es el de
+\emph{conjunto independiente}. Un subconjunto $I \subseteq V$ es un conjunto
+independiente de un grafo $G = (V,E)$ si no existe ninguna arista cuyos dos
+extremos pertenezcan simultáneamente a $I$. Es decir, para toda
+$\{u,v\} \in E$, al menos uno de los dos vértices debe quedar fuera de $I$.
+
+Ambos conceptos son complementarios: un subconjunto $V' \subseteq V$ es una
+cobertura de vértices si y solo si su complementario $V \setminus V'$ es un
+conjunto independiente. En efecto, si $V'$ cubre todas las aristas, no puede
+haber ninguna arista con sus dos extremos fuera de $V'$. Recíprocamente,
+si $V \setminus V'$ es independiente, ninguna arista puede tener ambos
+extremos fuera de $V'$, por lo que todas quedan cubiertas.
+
+Esta equivalencia permite expresar el problema de decisión de otra forma:
+un grafo $G$ tiene una cobertura de vértices de tamaño como máximo
+$\Cota$ si y solo si tiene un conjunto independiente de tamaño al menos
+$|V|-\Cota$. La relación resulta útil para conectar Vertex Cover con otros
+problemas de teoría de grafos y muestra que una propiedad de selección de
+vértices puede formularse también como una propiedad de exclusión de
+adyacencias.
+
+\subsection{\ProblemaVC{} pertenece a NP}
+
+Un problema de decisión pertenece a NP si toda instancia con respuesta
+\emph{sí} admite un \emph{certificado} de tamaño polinómico que puede
+comprobarse en tiempo polinómico.
+
+\begin{lema}
+\label{lem:vc-np}
+\ProblemaVC{} $\in$ NP.
+\end{lema}
+\begin{proof}
+Como certificado se toma el propio subconjunto $V' \subseteq V$, cuyo tamaño
+está acotado por $|V|$. Para verificarlo basta con:
+\begin{enumerate}
+  \item comprobar que $|V'| \leq \Cota$, en tiempo $O(|V|)$;
+  \item marcar los vértices de $V'$ en un vector de $|V|$ posiciones, en
+        tiempo $O(|V|)$;
+  \item recorrer las aristas y comprobar que cada $\{u, v\} \in E$ tiene al
+        menos un extremo marcado, en tiempo $O(1)$ por arista y $O(|E|)$ en
+        total.
+\end{enumerate}
+El coste total de la verificación es $O(|V| + |E|)$, polinómico en el tamaño de
+la instancia. Si la respuesta es \emph{sí}, existe un $V'$ que supera las tres
+comprobaciones; si es \emph{no}, ningún subconjunto las supera. Por tanto,
+\ProblemaVC{} $\in$ NP.
+\end{proof}

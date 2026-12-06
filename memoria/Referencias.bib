@@ -1,0 +1,77 @@
+% ============================================================
+% Referencias.bib
+% Estándar del TFG:
+%   - Estilo numeric-comp (biblatex + biber).
+%   - Bibliografía impresa separada por tipo de recurso.
+%   - Claves Better BibTeX: autor (minúsculas) + año + primera
+%     palabra significativa del título. Ej.: garey1979computers.
+% Se cita con \parencite{clave} -> [1] o \textcite{clave} -> Garey y Johnson [1].
+% Para citar página: \parencite[p.~54]{garey1979computers}.
+% Exportad desde Zotero con Better BibTeX y no editéis claves a mano.
+% ============================================================
+
+% ------------------------------------------------------------
+% Libros
+% ------------------------------------------------------------
+@book{garey1979computers,
+  author    = {Garey, Michael R. and Johnson, David S.},
+  title     = {Computers and Intractability: A Guide to the Theory of NP-Completeness},
+  publisher = {W. H. Freeman},
+  location  = {San Francisco},
+  year      = {1979},
+  isbn      = {978-0-7167-1045-5}
+}
+
+@book{sipser2013introduction,
+  author    = {Sipser, Michael},
+  title     = {Introduction to the Theory of Computation},
+  edition   = {3},
+  publisher = {Cengage Learning},
+  location  = {Boston},
+  year      = {2013},
+  isbn      = {978-1-133-18779-0}
+}
+
+% ------------------------------------------------------------
+% Actas de congresos
+% ------------------------------------------------------------
+@inproceedings{cook1971complexity,
+  author    = {Cook, Stephen A.},
+  title     = {The Complexity of Theorem-Proving Procedures},
+  booktitle = {Proceedings of the Third Annual ACM Symposium on Theory of Computing},
+  series    = {STOC '71},
+  publisher = {ACM},
+  location  = {New York},
+  year      = {1971},
+  pages     = {151--158},
+  doi       = {10.1145/800157.805047}
+}
+
+% ------------------------------------------------------------
+% Capítulos de libro
+% ------------------------------------------------------------
+@incollection{karp1972reducibility,
+  author    = {Karp, Richard M.},
+  title     = {Reducibility among Combinatorial Problems},
+  booktitle = {Complexity of Computer Computations},
+  editor    = {Miller, Raymond E. and Thatcher, James W.},
+  publisher = {Plenum Press},
+  location  = {New York},
+  year      = {1972},
+  pages     = {85--103},
+  doi       = {10.1007/978-1-4684-2001-2_9}
+}
+
+% ------------------------------------------------------------
+% Recursos en línea
+% ------------------------------------------------------------
+% Material de la asignatura (campus virtual). Completad autor y fecha
+% reales antes de citarlo; sin cita, no aparece en la bibliografía.
+@online{ull2026reduccion,
+  author  = {{Universidad de La Laguna}},
+  title   = {Reducción 3SAT a Vertex Cover},
+  note    = {Material de la asignatura Complejidad Computacional},
+  year    = {2026},
+  url     = {https://campusvirtual.ull.es/},
+  urldate = {2026-10-29}
+}

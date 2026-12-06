@@ -1,0 +1,25 @@
+% Tamaño de la instancia generada en función de n y m — C
+\begin{table}[H]
+\centering
+\begin{tabular}{l c l}
+\toprule
+\textbf{Elemento} & \textbf{Cantidad} & \textbf{Origen} \\
+\midrule
+Vértices de variable  & $2n$ & dos por variable \\
+Vértices de cláusula  & $3m$ & tres por cláusula \\
+\midrule
+\textbf{Vértices} $|V|$ & $\mathbf{2n + 3m}$ & \\
+\midrule
+Aristas de variable      & $n$  & una por variable \\
+Aristas de triángulo     & $3m$ & tres por cláusula \\
+Aristas de comunicación  & $3m$ & una por literal \\
+\midrule
+\textbf{Aristas} $|E|$ & $\mathbf{n + 6m}$ & \\
+\midrule
+Cota $\Cota$ & $n + 2m$ & \\
+\bottomrule
+\end{tabular}
+\caption{Tamaño de la instancia de \ProblemaVC{} generada a partir de una
+fórmula con $n$ variables y $m$ cláusulas.}
+\label{tab:tamano-instancia}
+\end{table}

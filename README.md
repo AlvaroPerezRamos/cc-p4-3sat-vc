@@ -38,41 +38,44 @@ A ↔ E, B ↔ F, C ↔ D.
    participado en ese código. El merge a `main` lo hace la coordinación.
 4. Cualquier cambio en el formato JSON se actualiza primero en `docs/formato.md`
    y se avisa al grupo antes de tocar el código.
+5. Antes de abrir una PR, las pruebas tienen que pasar en local
+   (`ctest --test-dir build`): el CI las vuelve a lanzar y no deja fusionar si alguna falla.
 
 ### Tecnologías
 - **Lenguaje**: C++17.
 - **Compilación**: CMake (≥ 3.16).
 - **JSON**: [nlohmann/json](https://github.com/nlohmann/json), descargada
   automáticamente por CMake (`FetchContent`) al configurar el proyecto.
+- **Pruebas**: CTest y [GoogleTest](https://github.com/google/googletest), también
+  descargada automáticamente por CMake.
 - **Estilo**: Google C++ Style Guide.
-- **Visualización** (opcional): Python 3 y [Graphviz](https://graphviz.org/).
-  Solo los usa la herramienta de `herramientas/`; no son necesarios para
-  compilar ni ejecutar el programa.
+- **Herramientas** (opcional): Python 3 y [Graphviz](https://graphviz.org/).
+  Las usan los scripts de `herramientas/` (visualización y verificador); no son
+  necesarios para compilar ni ejecutar el programa.
+- **Memoria** (opcional): LaTeX (pdfLaTeX + Biber). Ver [`memoria/README.md`](memoria/README.md).
 
 ### Estructura del repositorio
 ```
 include/               Cabeceras (.h)
 src/                   Implementación (.cc) y programa principal
-instancias/entradas/   Instancias 3SAT de ejemplo (JSON)
+instancias/entradas/   Instancias 3SAT: ejemplo-*, limite-* (válidas) y error-* (inválidas)
 instancias/salidas/    Instancias VC esperadas (JSON), con el mismo nombre que su entrada
-herramientas/          Utilidades auxiliares (visualización del grafo)
-tests/                 Pruebas y verificador
+herramientas/          Visualización del grafo y verificador de la equivalencia
+tests/                 Pruebas: programa/ (programa completo) y unitarias/ (GoogleTest)
 docs/                  Formato de las instancias y decisiones de diseño
 memoria/               Memoria en LaTeX y sus figuras
 presentacion/          Diapositivas de la exposición
 CMakeLists.txt         Configuración de compilación
 ```
 
-<!-- TODO: descomentar cuando se fusione d/diseno en main
 El diseño del programa (diagrama de clases, jerarquía de errores y diagrama de
 flujo) está en [`docs/diseno.md`](docs/diseno.md).
--->
 
 ### Uso
 **Requisitos**:
 - Compilador con soporte de C++17 (g++ ≥ 9 o clang ≥ 10).
 - CMake ≥ 3.16.
-- Conexión a internet en la primera configuración (descarga de nlohmann/json).
+- Conexión a internet en la primera configuración (descarga de nlohmann/json y GoogleTest).
 
 **Compilación** (desde la raíz del repositorio):
 ```bash
@@ -99,6 +102,27 @@ se muestra un aviso.
 El formato de los ficheros de entrada y salida está descrito en
 [`docs/formato.md`](docs/formato.md).
 
+### Pruebas
+```bash
+ctest --test-dir build --output-on-failure    # todas
+ctest --test-dir build -L errores             # solo un grupo
+```
+
+Grupos (etiquetas): `humo`, `ficheros`, `validas`, `errores`, `equivalencia` y `unitarias`.
+Las de `equivalencia` comprueban por fuerza bruta que la fórmula es satisfacible si y solo
+si el grafo tiene una cobertura de tamaño ≤ B (`herramientas/comprobar_equivalencia.py`).
+
+**Cómo añadir pruebas**: ver [`tests/README.md`](tests/README.md). Las entradas válidas
+y las pruebas unitarias se registran solas; las de error necesitan una línea en
+`tests/programa/errores.cmake`.
+
+**Cobertura** (requiere `gcovr`):
+```bash
+cmake -S . -B build -DCOBERTURA=ON
+cmake --build build && ctest --test-dir build
+cmake --build build --target cobertura        # informe en build/cobertura/index.html
+```
+
 ### Visualización
 `herramientas/visualizar_grafo.py` dibuja el grafo de una salida del programa
 con la disposición de Garey y Johnson: vértices de variable arriba, triángulos
@@ -118,8 +142,17 @@ python3 herramientas/visualizar_grafo.py salida.json grafo.png
       --cobertura 0,2,4,7,8,9,11
   ```
 
-Las imágenes generadas no se versionan (ver `.gitignore`), salvo las figuras de
-`memoria/figuras/`.
+Las imágenes generadas no se versionan (ver `.gitignore`), salvo las que usa la
+memoria (`memoria/figuras/` y `memoria/imagenes/`).
+
+### Memoria
+La memoria está en [`memoria/`](memoria/). Para compilarla (con LaTeX instalado):
+```bash
+cd memoria
+latexmk -pdf main
+```
+Cómo instalar LaTeX, compilar sin instalar nada y las normas de redacción, en
+[`memoria/README.md`](memoria/README.md).
 
 ### Integrantes
 - Álvaro Pérez Ramos (coordinación)

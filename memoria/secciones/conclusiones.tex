@@ -1,0 +1,46 @@
+% ============================================================
+% Conclusiones — todo el grupo
+% Qué se ha demostrado, qué aporta la implementación, limitaciones y
+% posibles ampliaciones. Sin información nueva que no esté antes.
+% ============================================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+En este trabajo se ha demostrado que \ProblemaVC{} es NP-completo mediante la
+reducción $\ProblemaSAT \Reduce \ProblemaVC$ de \textcite{garey1979computers}.
+La pertenencia a NP se ha obtenido verificando un certificado en tiempo
+$O(|V| + |E|)$, y la NP-dificultad, construyendo a partir de cada fórmula con
+$n$ variables y $m$ cláusulas un grafo de $2n + 3m$ vértices y $n + 6m$ aristas
+con cota $\Cota = n + 2m$. La demostración de corrección descansa en una
+observación sencilla: toda cobertura necesita al menos un vértice por variable
+y dos por cláusula, así que con $\Cota = n + 2m$ no sobra ninguno. Gracias a
+ello, una cobertura dentro de la cota describe una asignación de verdad, y las
+aristas de comunicación garantizan que esa asignación satisface todas las
+cláusulas.
+
+La implementación en C++ realiza la transformación en tiempo $O(n + m)$
+siguiendo paso a paso el Algoritmo~\ref{alg:reduccion}. Valida la entrada con
+mensajes que indican dónde está cada error, distingue los errores de la entrada
+de los errores internos y produce una salida determinista. Esto último ha
+permitido probarla contra salidas esperadas. Las pruebas automáticas cubren
+casi todo el código y, junto con el verificador por fuerza bruta, aportan una
+comprobación experimental de que el programa implementa la reducción
+demostrada.
+
+Conviene recordar las limitaciones de esta comprobación. El verificador es
+exponencial y solo puede aplicarse a instancias pequeñas, de modo que no
+sustituye a la demostración, sino que la complementa. Además, el programa admite
+cláusulas con literales repetidos, que en sentido estricto no forman parte de
+una instancia de \ProblemaSAT{}; se ha argumentado que la construcción sigue
+siendo correcta en ese caso, pero se trata de una generalización de la
+definición.
+
+Como posibles ampliaciones, el programa podría aceptar fórmulas en FNC con
+cláusulas de cualquier tamaño y transformarlas previamente a \ProblemaSAT{},
+encadenando así la reducción $\mathrm{SAT} \Reduce \ProblemaSAT$ con la
+estudiada aquí. También podría transformar de vuelta una cobertura del grafo en
+una asignación que satisface la fórmula, siguiendo la demostración de la
+implicación ($\Leftarrow$). Por último, la relación entre coberturas de
+vértices y conjuntos independientes permitiría obtener, con muy poco trabajo
+adicional, la reducción a \textsc{Independent Set} y, a partir de ella, a
+\textsc{Clique}.

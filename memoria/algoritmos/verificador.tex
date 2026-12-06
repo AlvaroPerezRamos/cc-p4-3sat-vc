@@ -1,0 +1,44 @@
+% ============================================================
+% Verificador por fuerza bruta — F (lo incluye pruebas.tex)
+% Corresponde a herramientas/comprobar_equivalencia.py:
+%   EsSatisfacible   -> es_satisfacible
+%   TieneCobertura   -> tiene_cobertura
+% ============================================================
+\begin{algorithm}[H]
+\caption{Comprobación por fuerza bruta de la equivalencia}
+\label{alg:verificador}
+\begin{algorithmic}[1]
+\Require Fórmula $C$ con variables $x_1,\dots,x_n$ y la instancia $(G, \Cota)$,
+         $G = (V, E)$, generada a partir de ella
+\Ensure \textbf{cierto} si ambas instancias tienen la misma respuesta
+\State $\mathit{satisfacible} \gets \Call{EsSatisfacible}{C}$
+\State $\mathit{cobertura} \gets \Call{TieneCobertura}{E, \Cota}$
+\State \Return $\mathit{satisfacible} = \mathit{cobertura}$
+\Statex
+\Function{EsSatisfacible}{$C$}
+  \For{\textbf{each} asignación $t \in \{\mathrm{V}, \mathrm{F}\}^n$}
+    \Comment{$2^n$ asignaciones}
+    \If{$t$ satisface todas las cláusulas de $C$}
+      \State \Return \textbf{cierto}
+    \EndIf
+  \EndFor
+  \State \Return \textbf{falso}
+\EndFunction
+\Statex
+\Function{TieneCobertura}{$E, k$}
+  \Comment{¿Cubren $k$ vértices o menos todas las aristas de $E$?}
+  \If{$E = \emptyset$}
+    \State \Return \textbf{cierto}
+  \EndIf
+  \If{$k = 0$}
+    \State \Return \textbf{falso}
+  \EndIf
+  \State Tomar una arista cualquiera $\{u, v\} \in E$
+    \Comment{$u$ o $v$ debe estar en la cobertura}
+  \State $E_u \gets \{e \in E : u \notin e\}$; \quad $E_v \gets \{e \in E : v \notin e\}$
+    \Comment{aristas que quedan sin cubrir}
+  \State \Return \Call{TieneCobertura}{$E_u, k - 1$} \textbf{or}
+         \Call{TieneCobertura}{$E_v, k - 1$}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
