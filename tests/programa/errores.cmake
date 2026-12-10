@@ -11,6 +11,7 @@ registrar_test_error(error-fichero-vacio "JSON mal formado")
 registrar_test_error(error-json-mal-formado "JSON mal formado")
 registrar_test_error(error-raiz-no-objeto "La raíz del JSON debe ser un objeto")
 registrar_test_error(error-clave-repetida "Clave repetida")
+registrar_test_error(error-clave-repetida-anidada "Clave repetida")
 
 # --- Campos (ErrorCampo) -----------------------------------------------------
 registrar_test_error(error-falta-campo "Falta el campo obligatorio \"clausulas\"")
@@ -39,3 +40,13 @@ registrar_test_error(error-literal-vacio "literal vacío")
 registrar_test_error(error-literal-solo-guion "literal vacío \"-\"")
 registrar_test_error(error-literal-doble-negacion "variable no declarada en el literal \"--x1\"")
 registrar_test_error(error-variable-no-declarada "variable no declarada")
+
+add_test(
+  NAME error_no_crea_salida
+  COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAMA=$<TARGET_FILE:reduccion>"
+    "-DENTRADA=${DIRECTORIO_ENTRADAS}/error-fichero-vacio.json"
+    "-DSALIDA=${DIRECTORIO_SALIDAS_PRUEBAS}/error-no-crea-salida.json"
+    -P "${CMAKE_CURRENT_LIST_DIR}/verificar_error_sin_salida.cmake"
+)
+set_tests_properties(error_no_crea_salida PROPERTIES LABELS errores)

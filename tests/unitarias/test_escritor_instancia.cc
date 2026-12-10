@@ -75,6 +75,10 @@ TEST(EscritorInstancia, EscribirIndicaSiElFicheroYaExistia) {
   const std::string ruta_salida = std::string(DIRECTORIO_SALIDAS_PRUEBAS) + "/unitaria_escritor.json";
   std::filesystem::remove(ruta_salida);
   EXPECT_FALSE(EscritorInstancia::Escribir(InstanciaPequena(), ruta_salida));
+  {
+    std::ofstream fichero(ruta_salida, std::ios::trunc);
+    fichero << std::string(4096, 'x');
+  }
   EXPECT_TRUE(EscritorInstancia::Escribir(InstanciaPequena(), ruta_salida));
   EXPECT_EQ(LeerTexto(ruta_salida), EscritorInstancia::ATexto(InstanciaPequena()));
   // La escritura pasa por un temporal que después se renombra: no debe quedar.
@@ -88,4 +92,28 @@ TEST(EscritorInstancia, EscribirRechazaCarpetasYRutasImposibles) {
                    InstanciaPequena(),
                    std::string(DIRECTORIO_SALIDAS_PRUEBAS) + "/no_existe/salida.json"),
                ErrorFichero);
+}
+
+TEST(EscritorInstancia, ErrorAlCrearTemporalConservaSalidaExistente) {
+  const std::string ruta_salida =
+      std::string(DIRECTORIO_SALIDAS_PRUEBAS) + "/unitaria_salida_original.json";
+  const std::string ruta_temporal = ruta_salida + ".tmp";
+
+  std::error_code error;
+  std::filesystem::remove(ruta_salida, error);
+  std::filesystem::remove(ruta_temporal, error);
+
+  {
+    std::ofstream salida(ruta_salida);
+    ASSERT_TRUE(salida);
+    salida << "contenido original\n";
+  }
+
+  ASSERT_TRUE(std::filesystem::create_directory(ruta_temporal));
+
+  EXPECT_THROW(EscritorInstancia::Escribir(InstanciaPequena(), ruta_salida), ErrorFichero);
+  EXPECT_EQ(LeerTexto(ruta_salida), "contenido original\n");
+
+  EXPECT_TRUE(std::filesystem::remove(ruta_temporal));
+  EXPECT_TRUE(std::filesystem::remove(ruta_salida));
 }

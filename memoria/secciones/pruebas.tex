@@ -32,12 +32,13 @@ prueban:
         cláusulas repetidas, nombres de variable distintos de $x_i$ (con
         guiones bajos, guiones intermedios y caracteres no ASCII) y campos
         adicionales que deben ignorarse.
-  \item \texttt{error-*}: 26 entradas inválidas, al menos una por cada regla de
+  \item \texttt{error-*}: 27 entradas inválidas, al menos una por cada regla de
         la Tabla~\ref{tab:validacion}: fichero vacío, JSON mal formado, clave
         repetida, campos ausentes o con tipo incorrecto, nombres de variable
         vacíos, repetidos, con espacios o tabuladores, cláusulas con 2 o 4
         literales, literales que no son cadenas, \texttt{"-"}, \texttt{"-{}-x1"}
-        o con variables no declaradas, entre otros.
+        o con variables no declaradas, la clave duplicada en un objeto 
+        anidado, entre otros.
 \end{itemize}
 Cada instancia válida tiene su salida esperada, con el mismo nombre, en
 \texttt{instancias/salidas/}. Estas salidas se generaron con el programa y se
@@ -64,12 +65,12 @@ estuviera mal implementada.
 \midrule
 Humo         &  6 & Ayuda (\texttt{-h}, \texttt{-{}-help}) y número de argumentos \\
 Ficheros     &  6 & Entrada inexistente o carpeta, mismo fichero de entrada y salida, salida imposible y aviso de sobrescritura \\
-Válidas      & 33 & Para cada una de las 11 entradas válidas: se genera la salida y se compara con la esperada \\
-Errores      & 26 & Cada entrada \texttt{error-*} produce su mensaje de error \\
-Equivalencia &  2 & El verificador sobre las 11 instancias válidas y sobre 80 fórmulas aleatorias \\
-Unitarias    & 40 & Cada clase por separado: fórmula, lector, instancia de VC, reductor, escritor y argumentos \\
+Válidas      & 36 & Para cada una de las 12 entradas válidas: se genera la salida y se compara con la esperada \\
+Errores      & 28 & Cada entrada \texttt{error-*} produce su mensaje de error \\
+Equivalencia &  2 & El verificador sobre las 12 instancias válidas y sobre 80 fórmulas aleatorias \\
+Unitarias    & 44 & Cada clase por separado: fórmula, lector, instancia de VC, reductor, escritor y argumentos \\
 \midrule
-\textbf{Total} & \textbf{113} & \\
+\textbf{Total} & \textbf{122} & \\
 \bottomrule
 \end{tabularx}
 \caption{Grupos de pruebas automáticas.}
@@ -80,6 +81,13 @@ Las pruebas de error comprueban el \emph{mensaje} y no solo que el programa
 termine con error: de lo contrario, un fallo inesperado, como una violación de
 segmento, también contaría como el error esperado. Las pruebas unitarias
 comprueban, de forma análoga, el \emph{tipo} de la excepción.
+
+Los casos de límite incluyen también nombres que requieren escape en JSON,
+como los que contienen comillas o barras invertidas. Se comprueba que el lector
+los acepta y que el escritor conserva su representación, y que las claves
+repetidas se detectan también dentro de objetos anidados. Además, una prueba de
+integración verifica que una entrada inválida no deja creado el fichero de
+salida.
 
 Las pruebas alcanzan el 96\,\% de las líneas del código. Las que quedan sin
 cubrir corresponden a fallos de lectura o escritura a mitad de fichero (disco
@@ -179,8 +187,9 @@ $\Cota = 17$). En naranja, una cobertura de tamaño 17.}
 
 \input{tablas/resultados}
 
-Las 113 pruebas pasan. La Tabla~\ref{tab:resultados} recoge el resultado del
-verificador: en las 11 instancias válidas del repositorio y en las 80 fórmulas
+
+Las 122 pruebas pasan. La Tabla~\ref{tab:resultados} recoge el resultado del
+verificador: en las 12 instancias válidas del repositorio y en las 80 fórmulas
 aleatorias (72 satisfacibles y 8 insatisfacibles), la fórmula es satisfacible
 exactamente cuando el grafo tiene una cobertura de tamaño $\Cota$ o menor.
 Además, el tamaño de todas las instancias generadas coincide con el de la

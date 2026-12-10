@@ -116,6 +116,19 @@ TEST(LectorFormula, RechazaNombresDeVariableInvalidos) {
   EXPECT_THROW(LectorFormula::LeerCadena(EntradaJson(R"("a", "a")", clausula)), ErrorVariable);
 }
 
+// --- Literales ----------------------------------------------------------------------
+
+TEST(LectorFormula, RechazaSaltosDeLineaEnNombreVariable) {
+  const std::string clausula = R"(["a", "a", "a"])";
+
+  EXPECT_THROW(LectorFormula::LeerCadena(EntradaJson(R"("a", "b\nc")", clausula)),
+               ErrorVariable);
+  EXPECT_THROW(LectorFormula::LeerCadena(EntradaJson(R"("a", "b\rc")", clausula)),
+               ErrorVariable);
+  EXPECT_THROW(LectorFormula::LeerCadena(EntradaJson(R"("a", "b\u000bc")", clausula)),
+               ErrorVariable);
+}
+
 // --- Cláusulas y literales -----------------------------------------------------------
 
 TEST(LectorFormula, RechazaClausulasInvalidas) {
@@ -151,4 +164,12 @@ TEST(LectorFormula, RechazaFicherosInexistentesOCarpetas) {
   EXPECT_THROW(LectorFormula::LeerFichero(std::string(DIRECTORIO_ENTRADAS) + "/no_existe.json"),
                ErrorFichero);
   EXPECT_THROW(LectorFormula::LeerFichero(DIRECTORIO_ENTRADAS), ErrorFichero);
+}
+
+// --- Problemas de formato -------------------------------------------------------------
+TEST(LectorFormula, RechazaContenidoDespuesDelObjetoJson) {
+  EXPECT_THROW(
+      LectorFormula::LeerCadena(
+          R"({"problema":"3SAT","variables":["a"],"clausulas":[["a","a","a"]]} texto)"),
+      ErrorJsonMalFormado);
 }

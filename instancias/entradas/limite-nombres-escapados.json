@@ -1,0 +1,5 @@
+{
+  "problema": "3SAT",
+  "variables": ["a\"b", "c\\d"],
+  "clausulas": [["a\"b", "-a\"b", "c\\d"]]
+}
