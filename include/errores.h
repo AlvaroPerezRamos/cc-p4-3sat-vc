@@ -31,9 +31,6 @@ class Error : public std::exception {
    */
   explicit Error(const std::string& mensaje) : mensaje_(mensaje) {}
 
-  /** @brief Destructor. */
-  ~Error() override = default;
-
   /**
    * @brief Devuelve la descripción del error.
    * @return Descripción del error.
