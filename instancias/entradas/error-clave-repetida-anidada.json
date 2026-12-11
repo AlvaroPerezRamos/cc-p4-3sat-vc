@@ -1,0 +1,9 @@
+{
+  "problema": "3SAT",
+  "variables": ["x1"],
+  "clausulas": [["x1", "x1", "x1"]],
+  "metadatos": {
+    "version": 1,
+    "version": 2
+  }
+}

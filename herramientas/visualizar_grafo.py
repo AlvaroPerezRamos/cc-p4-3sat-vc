@@ -145,6 +145,20 @@ def clasificar_arista(vertice_origen, vertice_destino):
     return "comunicacion"
 
 
+def escapar_dot(texto):
+    """
+    Escapa un texto para usarlo dentro de una cadena entre comillas de DOT.
+
+    Los nombres de variable pueden contener comillas o barras invertidas
+    (ver instancias/entradas/limite-nombres-escapados.json); sin escapar,
+    cierran la cadena antes de tiempo y Graphviz da un error de sintaxis.
+
+    @param texto Texto original, por ejemplo el literal de un vértice.
+    @return El texto con las barras invertidas y las comillas escapadas.
+    """
+    return texto.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def generar_dot(instancia, cobertura):
     """
     Genera el texto DOT del grafo.
@@ -174,10 +188,10 @@ def generar_dot(instancia, cobertura):
     for vertice in vertices:
         coordenada_x, coordenada_y = posiciones[vertice["id"]]
         if vertice["tipo"] == "variable":
-            etiqueta = vertice["literal"]
+            etiqueta = escapar_dot(vertice["literal"])
             forma_y_color = 'shape=box, fillcolor="lightblue"'
         else:
-            etiqueta = f"{vertice['literal']}\\nC{vertice['clausula']}"
+            etiqueta = f"{escapar_dot(vertice['literal'])}\\nC{vertice['clausula']}"
             forma_y_color = 'shape=circle, fillcolor="lightyellow"'
         if vertice["id"] in cobertura:
             forma_y_color += ', fillcolor="orange", penwidth=2'

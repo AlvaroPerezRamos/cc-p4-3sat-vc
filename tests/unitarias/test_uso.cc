@@ -14,8 +14,10 @@
 
 #include <gtest/gtest.h>
 
+#include <filesystem>
 #include <sstream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "errores.h"
@@ -74,4 +76,19 @@ TEST(MostrarAyuda, ExplicaLaSobrescritura) {
   MostrarAyuda(flujo_salida, "./reduccion");
   EXPECT_NE(flujo_salida.str().find("Uso:"), std::string::npos);
   EXPECT_NE(flujo_salida.str().find("sobrescribe"), std::string::npos);
+}
+
+TEST(ProcesarArgumentos, RechazaEntradaYSalidaIgualesMedianteEnlaceSimbolico) {
+  const std::string entrada =
+      std::string(DIRECTORIO_ENTRADAS) + "/ejemplo-correcto.json";
+  const std::string enlace =
+      std::string(DIRECTORIO_SALIDAS_PRUEBAS) + "/entrada-simbolica.json";
+
+  std::error_code error;
+  std::filesystem::remove(enlace, error);
+  std::filesystem::create_symlink(entrada, enlace);
+
+  EXPECT_THROW(Procesar({"reduccion", entrada, enlace}), ErrorArgumentos);
+
+  std::filesystem::remove(enlace, error);
 }
