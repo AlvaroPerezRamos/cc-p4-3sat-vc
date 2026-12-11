@@ -74,6 +74,7 @@ TEST(EscritorInstancia, ATextoEscribeUnVerticeYUnaAristaPorLinea) {
 TEST(EscritorInstancia, EscribirIndicaSiElFicheroYaExistia) {
   const std::string ruta_salida = std::string(DIRECTORIO_SALIDAS_PRUEBAS) + "/unitaria_escritor.json";
   std::filesystem::remove(ruta_salida);
+  // Fuerza la sobrescritura de un fichero previo más largo que el JSON generado.
   EXPECT_FALSE(EscritorInstancia::Escribir(InstanciaPequena(), ruta_salida));
   {
     std::ofstream fichero(ruta_salida, std::ios::trunc);

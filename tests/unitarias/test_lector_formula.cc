@@ -116,8 +116,6 @@ TEST(LectorFormula, RechazaNombresDeVariableInvalidos) {
   EXPECT_THROW(LectorFormula::LeerCadena(EntradaJson(R"("a", "a")", clausula)), ErrorVariable);
 }
 
-// --- Literales ----------------------------------------------------------------------
-
 TEST(LectorFormula, RechazaSaltosDeLineaEnNombreVariable) {
   const std::string clausula = R"(["a", "a", "a"])";
 

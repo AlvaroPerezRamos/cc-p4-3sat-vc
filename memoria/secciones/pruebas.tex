@@ -37,8 +37,7 @@ prueban:
         repetida, campos ausentes o con tipo incorrecto, nombres de variable
         vacíos, repetidos, con espacios o tabuladores, cláusulas con 2 o 4
         literales, literales que no son cadenas, \texttt{"-"}, \texttt{"-{}-x1"}
-        o con variables no declaradas, la clave duplicada en un objeto 
-        anidado, entre otros.
+        o con variables no declaradas, así como claves duplicadas en objetos anidados, entre otros.
 \end{itemize}
 Cada instancia válida tiene su salida esperada, con el mismo nombre, en
 \texttt{instancias/salidas/}. Estas salidas se generaron con el programa y se
@@ -82,7 +81,7 @@ termine con error: de lo contrario, un fallo inesperado, como una violación de
 segmento, también contaría como el error esperado. Las pruebas unitarias
 comprueban, de forma análoga, el \emph{tipo} de la excepción.
 
-Los casos de límite incluyen también nombres que requieren escape en JSON,
+Los casos límite incluyen también nombres que requieren escape en JSON,
 como los que contienen comillas o barras invertidas. Se comprueba que el lector
 los acepta y que el escritor conserva su representación, y que las claves
 repetidas se detectan también dentro de objetos anidados. Además, una prueba de
@@ -186,7 +185,6 @@ $\Cota = 17$). En naranja, una cobertura de tamaño 17.}
 \label{subsec:resultados}
 
 \input{tablas/resultados}
-
 
 Las 122 pruebas pasan. La Tabla~\ref{tab:resultados} recoge el resultado del
 verificador: en las 12 instancias válidas del repositorio y en las 80 fórmulas

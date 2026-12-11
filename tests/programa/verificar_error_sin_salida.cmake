@@ -1,9 +1,10 @@
+# Comprueba que una entrada inválida termina con error, muestra el mensaje
+# esperado y no crea el fichero de salida.
 file(REMOVE "${SALIDA}")
 
 execute_process(
   COMMAND "${PROGRAMA}" "${ENTRADA}" "${SALIDA}"
   RESULT_VARIABLE codigo
-  OUTPUT_VARIABLE stdout
   ERROR_VARIABLE stderr
 )
 
